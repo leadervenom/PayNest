@@ -7,20 +7,18 @@ import org.springframework.web.bind.annotation.GetMapping;
 /**
  * TEMPORARY home pages so every role lands somewhere real after login.
  *
- * !! When you add your real controller for one of these URLs, DELETE that method here
- * !! in the same pull request, or the app will fail to start with "Ambiguous mapping".
+ * !! When you add your real controller for one of these URLs, DELETE that
+ * method here
+ * !! in the same pull request, or the app will fail to start with "Ambiguous
+ * mapping".
  */
 @Controller
 public class PlaceholderController {
 
-	/** Member B (Heba): replace with WalletController -> wallet/dashboard.jsp */
-	@GetMapping("/wallet")
-	public String wallet(Model model) {
-		return placeholder(model, "My Wallet", "wallet", "Member B (Heba)", "M2 eWallet",
-				"wallet/dashboard.jsp");
-	}
-
-	/** Member C (Tarin): replace with your officer dashboard controller -> officer/dashboard.jsp */
+	/**
+	 * Member C (Tarin): replace with your officer dashboard controller ->
+	 * officer/dashboard.jsp
+	 */
 	@GetMapping("/officer/dashboard")
 	public String officerDashboard(Model model) {
 		return placeholder(model, "Officer dashboard", "dashboard", "Member C (Tarin)", "M3 Payout",
