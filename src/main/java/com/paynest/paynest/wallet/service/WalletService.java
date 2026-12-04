@@ -39,4 +39,10 @@ public interface WalletService {
 
 	/** The user's wallet transactions, newest first (used by the wallet pages). */
 	List<WalletTransaction> findTransactions(Long userId);
+
+	/**
+	 * Accepts the eMoney terms: wallet becomes ACTIVE and any held funds are
+	 * released (BR-07).
+	 */
+	void activate(Long userId);
 }
