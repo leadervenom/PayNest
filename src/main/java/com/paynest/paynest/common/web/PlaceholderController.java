@@ -27,13 +27,6 @@ public class PlaceholderController {
 				"officer/dashboard.jsp");
 	}
 
-	/** Member A (Sai): replace with AdminDashboardController -> admin/dashboard.jsp */
-	@GetMapping("/admin/dashboard")
-	public String adminDashboard(Model model) {
-		return placeholder(model, "Admin dashboard", "dashboard", "Member A (Sai)", "M1 User & Access",
-				"admin/dashboard.jsp");
-	}
-
 	private String placeholder(Model model, String title, String activeMenu, String owner,
 			String module, String jsp) {
 		model.addAttribute("pageTitle", title);
