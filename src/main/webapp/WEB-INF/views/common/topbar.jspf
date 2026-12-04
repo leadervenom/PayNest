@@ -1,0 +1,45 @@
+<%-- Top bar: menu toggle (mobile), logo, notification bell, user + role, logout. Owner: Member A. --%>
+<header class="pn-topbar">
+  <button class="btn btn-link text-body d-lg-none p-0" type="button" data-bs-toggle="offcanvas"
+          data-bs-target="#pnSidebar" aria-controls="pnSidebar" aria-label="Open menu">
+    <i class="bi bi-list fs-3"></i>
+  </button>
+  <a class="pn-logo" href="${ctx}${sessionScope.currentUser.role.homePath}">
+    <img class="pn-logo-img" src="${ctx}/img/logo.png" alt="">PayNest
+  </a>
+
+  <div class="pn-topbar-right">
+    <div class="dropdown">
+      <button class="btn pn-bell" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+              aria-label="Notifications, ${navUnreadCount} unread">
+        <i class="bi bi-bell"></i>
+        <c:if test="${navUnreadCount > 0}"><span class="pn-bell-count">${navUnreadCount}</span></c:if>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end pn-bell-menu shadow">
+        <div class="px-3 py-2 fw-semibold border-bottom">Notifications</div>
+        <c:forEach var="n" items="${navNotifications}">
+          <a class="dropdown-item ${n.read ? '' : 'pn-unread'}" href="${ctx}/notifications/${n.id}">
+            <div class="fw-semibold"><c:out value="${n.title}"/></div>
+            <div class="small pn-muted"><pn:date value="${n.createdAt}"/></div>
+          </a>
+        </c:forEach>
+        <c:if test="${empty navNotifications}">
+          <div class="px-3 py-3 small pn-muted">No notifications yet.</div>
+        </c:if>
+        <a class="dropdown-item text-center fw-semibold" href="${ctx}/notifications">View all notifications</a>
+      </div>
+    </div>
+
+    <div class="pn-user">
+      <i class="bi bi-person-circle fs-4 text-secondary"></i>
+      <span class="pn-user-name"><c:out value="${sessionScope.currentUser.fullName}"/></span>
+      <span class="pn-role-badge">${sessionScope.currentUser.role.label}</span>
+    </div>
+
+    <form method="post" action="${ctx}/logout" class="m-0">
+      <button type="submit" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline"> Log out</span>
+      </button>
+    </form>
+  </div>
+</header>

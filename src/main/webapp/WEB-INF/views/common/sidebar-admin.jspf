@@ -1,0 +1,27 @@
+<%-- Admin menu. Set activeMenu to the key in quotes to highlight an item. Owner: Member A. --%>
+<aside class="pn-sidebar">
+  <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="pnSidebar" aria-labelledby="pnSidebarLabel">
+    <div class="offcanvas-header d-lg-none">
+      <span class="pn-logo" id="pnSidebarLabel"><img class="pn-logo-img" src="${ctx}/img/logo.png" alt="">PayNest</span>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#pnSidebar" aria-label="Close menu"></button>
+    </div>
+    <nav class="offcanvas-body p-0">
+      <ul class="pn-menu">
+        <li><a class="${activeMenu == 'dashboard' ? 'active' : ''}" href="${ctx}/admin/dashboard"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+        <li class="pn-menu-heading">Manage</li>
+        <li><a class="${activeMenu == 'users' ? 'active' : ''}" href="${ctx}/admin/users"><i class="bi bi-people"></i>Users</a></li>
+        <li><a class="${activeMenu == 'wallets' ? 'active' : ''}" href="${ctx}/admin/wallets"><i class="bi bi-wallet2"></i>Wallets</a></li>
+        <li><a class="${activeMenu == 'products' ? 'active' : ''}" href="${ctx}/admin/products"><i class="bi bi-box-seam"></i>Products</a></li>
+        <li><a class="${activeMenu == 'charities' ? 'active' : ''}" href="${ctx}/admin/charities"><i class="bi bi-heart"></i>Charities</a></li>
+        <li><a class="${activeMenu == 'announcements' ? 'active' : ''}" href="${ctx}/admin/announcements"><i class="bi bi-megaphone"></i>Announcements</a></li>
+        <li class="pn-menu-heading">Compliance</li>
+        <li><a class="${activeMenu == 'reconciliation' ? 'active' : ''}" href="${ctx}/compliance/reconciliation"><i class="bi bi-clipboard-check"></i>Reconciliation</a></li>
+        <li><a class="${activeMenu == 'unclaimed' ? 'active' : ''}" href="${ctx}/compliance/unclaimed"><i class="bi bi-hourglass-split"></i>Unclaimed Funds</a></li>
+        <li><a class="${activeMenu == 'audit-log' ? 'active' : ''}" href="${ctx}/compliance/audit-log"><i class="bi bi-journal-text"></i>Audit Log</a></li>
+        <li><a class="${activeMenu == 'reports' ? 'active' : ''}" href="${ctx}/compliance/reports"><i class="bi bi-file-earmark-bar-graph"></i>BNM Reports</a></li>
+        <li class="pn-menu-heading">Account</li>
+        <li><a class="${activeMenu == 'profile' ? 'active' : ''}" href="${ctx}/profile"><i class="bi bi-person"></i>Profile</a></li>
+      </ul>
+    </nav>
+  </div>
+</aside>

@@ -1,0 +1,335 @@
+/* =====================================================================
+   PayNest design system. The ONLY stylesheet besides Bootstrap.
+   Colour theme: Etiqa palette (yellow primary, blue secondary).
+   Owner: Member A (Sai). Changes: ask in the group chat first.
+   Do not write page-level <style> blocks; add a class here instead.
+
+   CONTRAST RULE: yellow (#FCB900) is a BACKGROUND colour only.
+   Always put dark text (#1A1A1A) on yellow; never white text, and
+   never yellow text on white (it fails WCAG contrast).
+   ===================================================================== */
+
+/* ---------- 0. Font (local file, works offline) -------------------------- */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../vendor/inter/inter-latin-wght-normal.woff2") format("woff2");
+}
+
+/* ---------- 1. Design tokens -------------------------------------------- */
+:root {
+  /* Brand */
+  --pn-primary: #FCB900;          /* Etiqa yellow: primary buttons, active menu, brand accents */
+  --pn-primary-hover: #E0A400;    /* hover / pressed */
+  --pn-primary-soft: #FFF4CC;     /* tinted backgrounds: role badge, unread rows */
+  --pn-on-primary: #1A1A1A;       /* text that sits ON yellow */
+  --pn-secondary: #1959A5;        /* Etiqa blue: links, secondary actions, info */
+  --pn-secondary-hover: #134784;
+  --pn-secondary-soft: #E6EEF8;
+
+  /* Surfaces and text */
+  --pn-bg: #FFFFFF;               /* page background */
+  --pn-surface: #F7F8FA;          /* cards and section containers */
+  --pn-panel: #FFFFFF;            /* top bar, sidebar, inputs */
+  --pn-text: #1A1A1A;             /* headings and body */
+  --pn-muted: #6B7280;            /* captions, helper text, placeholders */
+  --pn-border: #E5E7EB;           /* input outlines, dividers */
+
+  /* Semantic */
+  --pn-success: #16A34A;
+  --pn-error: #DC2626;
+
+  /* Shape and spacing */
+  --pn-radius: 8px;               /* inputs, small elements */
+  --pn-radius-lg: 12px;           /* cards */
+  --pn-radius-pill: 9999px;       /* primary buttons, badges */
+  --pn-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
+  --pn-shadow-lg: 0 8px 24px rgba(16, 24, 40, .10);
+  --pn-space: 8px;                /* spacing is always a multiple of 8px */
+  --pn-sidebar-width: 248px;
+  --pn-topbar-height: 64px;
+  --pn-font: "Inter", "Open Sans", "Lato", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* Point Bootstrap at our tokens */
+  --bs-font-sans-serif: var(--pn-font);
+  --bs-body-font-family: var(--pn-font);
+  --bs-body-font-size: 1rem;      /* 16px body for readability (persona: Puan Aminah) */
+  --bs-body-color: var(--pn-text);
+  --bs-body-bg: var(--pn-bg);
+  --bs-primary: var(--pn-primary);
+  --bs-primary-rgb: 252, 185, 0;
+  --bs-link-color: var(--pn-secondary);
+  --bs-link-color-rgb: 25, 89, 165;
+  --bs-link-hover-color: var(--pn-secondary-hover);
+  --bs-link-hover-color-rgb: 19, 71, 132;
+  --bs-border-color: var(--pn-border);
+  --bs-border-radius: var(--pn-radius);
+  --bs-success: var(--pn-success);
+  --bs-success-rgb: 22, 163, 74;
+  --bs-danger: var(--pn-error);
+  --bs-danger-rgb: 220, 38, 38;
+}
+
+body { background: var(--pn-bg); color: var(--pn-text); font-family: var(--pn-font); }
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 700; color: var(--pn-text); }
+
+/* ---------- Buttons ------------------------------------------------------
+   Primary  = yellow pill, dark text (main action, right side)
+   Secondary = blue outline (left of primary)
+   Danger   = red outline (delete, reject, freeze only)                     */
+.btn { font-weight: 600; border-radius: var(--pn-radius); }
+.btn-primary {
+  --bs-btn-color: var(--pn-on-primary);
+  --bs-btn-bg: var(--pn-primary);
+  --bs-btn-border-color: var(--pn-primary);
+  --bs-btn-hover-color: var(--pn-on-primary);
+  --bs-btn-hover-bg: var(--pn-primary-hover);
+  --bs-btn-hover-border-color: var(--pn-primary-hover);
+  --bs-btn-active-color: var(--pn-on-primary);
+  --bs-btn-active-bg: var(--pn-primary-hover);
+  --bs-btn-active-border-color: var(--pn-primary-hover);
+  --bs-btn-disabled-color: var(--pn-on-primary);
+  --bs-btn-disabled-bg: var(--pn-primary);
+  --bs-btn-disabled-border-color: var(--pn-primary);
+  --bs-btn-focus-shadow-rgb: 252, 185, 0;
+  border-radius: var(--pn-radius-pill);
+  padding-left: 1.5rem; padding-right: 1.5rem;
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--pn-on-primary);
+  --bs-btn-border-color: var(--pn-primary);
+  --bs-btn-hover-color: var(--pn-on-primary);
+  --bs-btn-hover-bg: var(--pn-primary);
+  --bs-btn-hover-border-color: var(--pn-primary);
+  --bs-btn-active-color: var(--pn-on-primary);
+  --bs-btn-active-bg: var(--pn-primary-hover);
+  --bs-btn-active-border-color: var(--pn-primary-hover);
+  border-radius: var(--pn-radius-pill);
+}
+.btn-secondary, .btn-outline-secondary {
+  --bs-btn-color: var(--pn-secondary);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--pn-secondary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--pn-secondary);
+  --bs-btn-hover-border-color: var(--pn-secondary);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--pn-secondary-hover);
+  --bs-btn-active-border-color: var(--pn-secondary-hover);
+  --bs-btn-focus-shadow-rgb: 25, 89, 165;
+}
+.btn-outline-danger {
+  --bs-btn-color: var(--pn-error);
+  --bs-btn-border-color: var(--pn-error);
+  --bs-btn-hover-bg: var(--pn-error);
+  --bs-btn-hover-border-color: var(--pn-error);
+  --bs-btn-active-bg: var(--pn-error);
+  --bs-btn-active-border-color: var(--pn-error);
+}
+
+/* Forms: white inputs with a subtle border; focus ring in blue (visible on white and yellow) */
+.form-control, .form-select { background-color: var(--pn-panel); border-color: var(--pn-border); }
+.form-control::placeholder { color: var(--pn-muted); }
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: var(--pn-secondary);
+  box-shadow: 0 0 0 .2rem rgba(25, 89, 165, .2);
+}
+.form-check-input:checked { background-color: var(--pn-secondary); border-color: var(--pn-secondary); }
+
+/* ---------- 2. Page layout (logged-in pages) ------------------------------
+   body.pn-app is a grid: top bar across, sidebar left, content right.     */
+body.pn-app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: var(--pn-sidebar-width) 1fr;
+  grid-template-rows: var(--pn-topbar-height) 1fr auto;
+  grid-template-areas: "top top" "side main" "side foot";
+}
+
+.pn-topbar {
+  grid-area: top;
+  position: sticky; top: 0; z-index: 1030;
+  display: flex; align-items: center; gap: calc(var(--pn-space) * 2);
+  padding: 0 calc(var(--pn-space) * 3);
+  background: var(--pn-panel);
+  border-bottom: 1px solid var(--pn-border);
+  border-top: 4px solid var(--pn-primary);      /* thin brand stripe */
+}
+.pn-topbar .pn-topbar-right { margin-left: auto; display: flex; align-items: center; gap: calc(var(--pn-space) * 2); }
+
+/* Logo: dark wordmark next to a yellow mark (never yellow text) */
+.pn-logo { display: inline-flex; align-items: center; gap: var(--pn-space); font-weight: 700; font-size: 1.25rem; color: var(--pn-text); text-decoration: none; letter-spacing: -.01em; }
+.pn-logo:hover { color: var(--pn-text); }
+/* Logo image (img/logo.png, transparent). Keep it on white: the orange strands disappear on yellow. */
+.pn-logo-img { height: 36px; width: auto; display: block; }
+.pn-logo-lg { flex-direction: column; gap: calc(var(--pn-space) * 1.5); }
+.pn-logo-lg .pn-logo-img { height: 88px; }
+
+.pn-bell { position: relative; color: var(--pn-text); font-size: 1.35rem; padding: 4px 8px; border: 0; }
+.pn-bell .pn-bell-count {
+  position: absolute; top: 0; right: 0;
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--pn-radius-pill);
+  background: var(--pn-error); color: #fff; font-size: .7rem; line-height: 18px; text-align: center; font-weight: 700;
+}
+.pn-bell-menu { width: 340px; padding: 0; border: 1px solid var(--pn-border); border-radius: var(--pn-radius-lg); overflow: hidden; box-shadow: var(--pn-shadow-lg) !important; }
+.pn-bell-menu .dropdown-item { white-space: normal; padding: 12px 16px; border-bottom: 1px solid var(--pn-border); }
+.pn-bell-menu .dropdown-item:active { background: var(--pn-primary-soft); color: var(--pn-text); }
+.pn-bell-menu .pn-unread { background: var(--pn-primary-soft); }
+
+.pn-user { display: flex; align-items: center; gap: var(--pn-space); }
+.pn-user-name { font-weight: 600; }
+.pn-role-badge { background: var(--pn-primary-soft); color: var(--pn-on-primary); font-weight: 600; font-size: .75rem; padding: 4px 10px; border-radius: var(--pn-radius-pill); }
+
+.pn-sidebar {
+  grid-area: side;
+  background: var(--pn-panel);
+  border-right: 1px solid var(--pn-border);
+  padding: calc(var(--pn-space) * 2);
+}
+@media (min-width: 992px) {
+  .pn-sidebar { position: sticky; top: var(--pn-topbar-height); height: calc(100vh - var(--pn-topbar-height)); overflow-y: auto; }
+}
+.pn-sidebar .offcanvas-lg { --bs-offcanvas-bg: var(--pn-panel); --bs-offcanvas-width: 280px; }
+.pn-sidebar .offcanvas-body { padding: calc(var(--pn-space) * 2) !important; }
+@media (min-width: 992px) { .pn-sidebar .offcanvas-body { padding: 0 !important; } }
+
+.pn-menu { list-style: none; margin: 0; padding: 0; width: 100%; }
+.pn-menu-heading { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--pn-muted); margin: calc(var(--pn-space) * 2) var(--pn-space) var(--pn-space); }
+.pn-menu a {
+  display: flex; align-items: center; gap: calc(var(--pn-space) * 1.5);
+  padding: 10px 12px; margin-bottom: 2px;
+  border-radius: var(--pn-radius);
+  color: var(--pn-text); text-decoration: none; font-weight: 500;
+}
+.pn-menu a:hover { background: var(--pn-surface); }
+.pn-menu a.active { background: var(--pn-primary); color: var(--pn-on-primary); font-weight: 600; }
+.pn-menu a .badge { margin-left: auto; }
+
+.pn-content { grid-area: main; padding: calc(var(--pn-space) * 4); min-width: 0; }
+.pn-footer {
+  grid-area: foot;
+  padding: calc(var(--pn-space) * 2) calc(var(--pn-space) * 4);
+  color: var(--pn-muted); font-size: .875rem;
+  border-top: 1px solid var(--pn-border);
+}
+
+/* Phones and tablets: one column; the sidebar becomes a slide-in menu */
+@media (max-width: 991.98px) {
+  body.pn-app { grid-template-columns: 1fr; grid-template-areas: "top" "main" "foot"; }
+  .pn-sidebar { display: contents; }   /* the slide-in panel floats; the grid ignores it */
+  .pn-content { padding: calc(var(--pn-space) * 2); }
+  .pn-user-name { display: none; }
+}
+
+/* ---------- 3. Public pages (login, register, error pages) -------------- */
+body.pn-public { min-height: 100vh; display: flex; flex-direction: column; background: var(--pn-surface); border-top: 4px solid var(--pn-primary); }
+body.pn-public .card { background: var(--pn-panel); }
+.pn-public-main { flex: 1; display: flex; align-items: center; justify-content: center; padding: calc(var(--pn-space) * 4) calc(var(--pn-space) * 2); }
+.pn-public-card { width: 100%; max-width: 440px; }
+.pn-public-card.pn-wide { max-width: 640px; }
+body.pn-public .pn-footer { text-align: center; border-top: 0; }
+
+/* ---------- 4. Page header, breadcrumb, helper text --------------------- */
+.pn-breadcrumb { font-size: .875rem; color: var(--pn-muted); margin-bottom: var(--pn-space); }
+.pn-breadcrumb a { color: var(--pn-muted); text-decoration: none; }
+.pn-breadcrumb a:hover { color: var(--pn-secondary); text-decoration: underline; }
+.pn-page-header {
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+  gap: calc(var(--pn-space) * 2); margin-bottom: calc(var(--pn-space) * 3);
+}
+.pn-page-header h1 { font-size: 1.75rem; font-weight: 700; margin: 0 0 4px; }
+.pn-page-header p { margin: 0; }
+.pn-page-actions { display: flex; gap: var(--pn-space); }
+.pn-muted { color: var(--pn-muted); }
+
+/* ---------- 5. Cards: light grey containers, soft shadow, no heavy border */
+.card {
+  --bs-card-bg: var(--pn-surface);
+  --bs-card-border-color: transparent;
+  --bs-card-border-radius: var(--pn-radius-lg);
+  --bs-card-inner-border-radius: var(--pn-radius-lg);
+  box-shadow: var(--pn-shadow);
+}
+.card-header { background: transparent; font-weight: 600; border-bottom-color: var(--pn-border); }
+.card-footer { background: transparent; border-top-color: var(--pn-border); }
+.pn-kpi .pn-kpi-label { color: var(--pn-muted); font-size: .875rem; }
+.pn-kpi .pn-kpi-value { font-size: 1.75rem; font-weight: 700; }
+.pn-kpi a { text-decoration: none; color: inherit; }
+
+/* ---------- 6. Status badge (use <pn:status value="${x.status}"/>) ------ */
+.pn-badge { display: inline-block; padding: 4px 10px; border-radius: var(--pn-radius-pill); font-size: .75rem; font-weight: 700; letter-spacing: .02em; }
+.pn-badge-amber { background: #FFF4CC; color: #7A5800; }  /* PENDING / PROCESSING */
+.pn-badge-blue  { background: #E6EEF8; color: #1959A5; }  /* APPROVED / ACTIVE */
+.pn-badge-green { background: #DCFCE7; color: #166534; }  /* CREDITED / COMPLETED / RESOLVED */
+.pn-badge-red   { background: #FEE2E2; color: #B91C1C; }  /* REJECTED / FAILED / FROZEN */
+.pn-badge-grey  { background: #F3F4F6; color: #4B5563; }  /* DRAFT / INACTIVE */
+
+/* ---------- 7. Money (use <pn:money value="${x.amount}"/>) -------------- */
+.pn-money { white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.pn-money, th.pn-money { text-align: right; }
+.pn-balance { font-size: 2.5rem; font-weight: 800; color: var(--pn-text); }
+.pn-balance-card { border-left: 6px solid var(--pn-primary); }
+.pn-credit { color: var(--pn-success); }
+.pn-debit { color: var(--pn-error); }
+
+/* ---------- 8. Data table ---------------------------------------------- */
+.pn-table { margin: 0; font-size: .875rem; --bs-table-bg: transparent; }   /* 14px tables */
+.pn-table th { color: var(--pn-muted); font-weight: 600; text-transform: uppercase; font-size: .75rem; letter-spacing: .03em; }
+.pn-table td, .pn-table th { vertical-align: middle; padding: 12px 16px; border-color: var(--pn-border); }
+.pn-table-tools { display: flex; flex-wrap: wrap; gap: var(--pn-space); margin-bottom: calc(var(--pn-space) * 2); }
+.pn-empty { text-align: center; padding: calc(var(--pn-space) * 6) calc(var(--pn-space) * 2); color: var(--pn-muted); }
+.pn-empty .bi { font-size: 2rem; display: block; margin-bottom: var(--pn-space); color: var(--pn-primary-hover); }
+
+/* ---------- 9. Forms --------------------------------------------------- */
+.form-label { font-weight: 600; }
+.pn-required::after { content: " *"; color: var(--pn-error); }
+.pn-field-error { color: var(--pn-error); font-size: .875rem; margin-top: 4px; }
+.pn-form-actions { display: flex; justify-content: flex-end; gap: var(--pn-space); margin-top: calc(var(--pn-space) * 3); }
+
+/* Alerts: semantic colours from the palette */
+.alert { border-radius: var(--pn-radius-lg); border: 0; }
+.alert-success { background: #DCFCE7; color: #14532D; }
+.alert-success .bi { color: var(--pn-success); }
+.alert-danger { background: #FEE2E2; color: #7F1D1D; }
+.alert-danger .bi { color: var(--pn-error); }
+.alert-info { background: var(--pn-secondary-soft); color: #0F3A6E; }
+.alert-warning { background: var(--pn-primary-soft); color: #5C4200; }
+
+/* ---------- 10. Review page (BR-14) and receipt ------------------------ */
+.pn-review dl { display: grid; grid-template-columns: max-content 1fr; gap: 12px 24px; margin: 0; }
+.pn-review dt { color: var(--pn-muted); font-weight: 500; }
+.pn-review dd { margin: 0; font-weight: 600; }
+.pn-receipt { text-align: center; }
+.pn-receipt .pn-receipt-tick { font-size: 4rem; color: var(--pn-success); line-height: 1; }
+.pn-receipt .pn-ref { font-family: var(--bs-font-monospace); font-size: 1.1rem; }
+
+/* ---------- 11. Status timeline (payout tracker, withdrawal receipt) ----- */
+.pn-timeline { list-style: none; padding: 0; margin: 0; display: flex; gap: 0; }
+.pn-timeline li { flex: 1; text-align: center; position: relative; color: var(--pn-muted); font-size: .875rem; }
+.pn-timeline li::before {
+  content: ""; display: block; width: 20px; height: 20px; margin: 0 auto 8px;
+  border-radius: 50%; background: var(--pn-border); position: relative; z-index: 1;
+}
+.pn-timeline li::after { content: ""; position: absolute; top: 9px; left: 50%; width: 100%; height: 2px; background: var(--pn-border); }
+.pn-timeline li:last-child::after { display: none; }
+.pn-timeline li.done { color: var(--pn-text); font-weight: 600; }
+.pn-timeline li.done::before { background: var(--pn-primary); box-shadow: 0 0 0 3px var(--pn-primary-soft); }
+.pn-timeline li.done::after { background: var(--pn-primary); }
+.pn-timeline li.failed::before { background: var(--pn-error); }
+
+/* ---------- 12. Print (receipts, statements, BNM report) ---------------- */
+@media print {
+  .pn-topbar, .pn-sidebar, .pn-footer, .pn-page-actions, .pn-no-print, .alert { display: none !important; }
+  body.pn-app { display: block; }
+  .pn-content { padding: 0; }
+  .card { box-shadow: none; border: 1px solid #ccc; }
+}
+
+/* ---------- 13. Error pages -------------------------------------------- */
+.pn-error-code {
+  display: inline-block; padding: 4px 20px; border-radius: var(--pn-radius-pill);
+  background: var(--pn-primary); color: var(--pn-on-primary);
+}
+.pn-error-icon { display: block; margin: calc(var(--pn-space) * 2) 0; font-size: 3rem; color: var(--pn-muted); }

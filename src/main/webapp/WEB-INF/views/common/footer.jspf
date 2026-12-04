@@ -1,0 +1,9 @@
+<%-- Shared footer + scripts; closes <body> and <html>. Owner: Member A. --%>
+<footer class="pn-footer">
+  PayNest for Etiqa &middot; SCSE 3203 student project &middot;
+  <a href="${ctx}/wallet/disclosure">eMoney disclosure</a>
+</footer>
+<script src="${ctx}/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="${ctx}/js/paynest.js"></script>
+</body>
+</html>
