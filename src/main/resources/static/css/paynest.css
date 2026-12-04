@@ -333,3 +333,27 @@ td.pn-money, th.pn-money { text-align: right; }
   background: var(--pn-primary); color: var(--pn-on-primary);
 }
 .pn-error-icon { display: block; margin: calc(var(--pn-space) * 2) 0; font-size: 3rem; color: var(--pn-muted); }
+
+/* ---------- 14. Notification inbox (notification/inbox.jsp) ------------- */
+.pn-notif-list { display: flex; flex-direction: column; }
+.pn-notif {
+  display: flex; align-items: flex-start; gap: calc(var(--pn-space) * 2);
+  padding: 16px 20px; border-bottom: 1px solid var(--pn-border);
+  color: var(--pn-text); text-decoration: none;
+}
+.pn-notif:last-child { border-bottom: 0; }
+.pn-notif:hover { background: var(--pn-bg); color: var(--pn-text); }
+.pn-notif.pn-unread { background: var(--pn-primary-soft); }
+.pn-notif.pn-unread .pn-notif-title { font-weight: 700; }
+.pn-notif-icon {
+  flex: none; width: 40px; height: 40px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--pn-bg); border: 1px solid var(--pn-border); font-size: 1.1rem;
+}
+.pn-notif-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pn-notif-title { font-weight: 600; }
+.pn-notif-text { color: var(--pn-muted); font-size: .875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-notif-date { flex: none; color: var(--pn-muted); font-size: .8125rem; white-space: nowrap; }
+/* Tabs (All / Unread): active tab in Etiqa yellow with dark text, like primary buttons */
+.nav-pills .nav-link { color: var(--pn-text); border-radius: 999px; }
+.nav-pills .nav-link.active { background: var(--pn-primary); color: var(--pn-text); font-weight: 600; }
