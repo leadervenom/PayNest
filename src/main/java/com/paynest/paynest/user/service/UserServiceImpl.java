@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 
 import com.paynest.paynest.common.demo.DemoData;
 import com.paynest.paynest.common.model.Role;
+import com.paynest.paynest.common.web.NotFoundException;
+import com.paynest.paynest.user.model.ProfileForm;
 import com.paynest.paynest.user.model.RegisterForm;
 import com.paynest.paynest.user.model.User;
 
@@ -72,5 +74,26 @@ public class UserServiceImpl implements UserService {
 			return DemoData.DEMO_PASSWORD.equals(rawPassword);
 		}
 		return encoder.matches(rawPassword, user.getPasswordHash());
+	}
+
+	@Override
+	public User updateProfile(Long userId, ProfileForm form) {
+		User u = getOrThrow(userId);
+		u.setFullName(form.getFullName().trim());
+		u.setPhone(form.getPhone().trim());
+		// Phase 2: UPDATE users SET full_name = ?, phone = ? WHERE id = ?
+		return u;
+	}
+
+	@Override
+	public void changePassword(Long userId, String newRawPassword) {
+		User u = getOrThrow(userId);
+		u.setPasswordHash(encoder.encode(newRawPassword));   // only the hash is kept (BR-12)
+		// Phase 2: UPDATE users SET password_hash = ? WHERE id = ?
+	}
+
+	/** Finds the user or stops with a 404 page (e.g. the account was removed). */
+	private User getOrThrow(Long userId) {
+		return findById(userId).orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
 	}
 }
