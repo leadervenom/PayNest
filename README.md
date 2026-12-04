@@ -125,13 +125,54 @@ public String myPayouts(@SessionAttribute(CurrentUser.SESSION_KEY) CurrentUser m
 
 ## Git workflow
 
-1. `main` always runs. Nobody pushes to `main` directly.
-2. Create one branch per issue: `feature/<issue#>-<short-name>`, e.g. `feature/21-payout-create-view`.
-3. Make small commits that mention the issue: `#21 Add payout create form`.
-4. Open a pull request with `Closes #21` in the description. Heba makes sure someone reviews it, then it's merged.
-5. **Shared files** (`common/`, `paynest.css`, `pom.xml`, `application.properties`, `DemoData` outside
-   your section): only Sai changes them, or you post a heads-up in the group chat first.
-6. Never commit passwords. Local DB settings go in `application-local.properties`, which git ignores.
+Every branch, commit and PR includes the **Jira key** of your ticket (project `PAYN`, e.g. `PAYN-21`).
+
+### Branches
+
+```bash
+git checkout main
+git pull                                   # always start from the latest main
+git checkout -b feature/PAYN-21-payout-create
+```
+
+- **One branch per Jira ticket.** Format: `feature/PAYN-<number>-<short-name>`. Use `fix/PAYN-<number>-...` for bugs.
+- Lowercase and dashes, e.g. `feature/PAYN-30-wallet-dashboard`.
+- Never commit or push to `main` directly.
+
+### Add and commit
+
+```bash
+git status
+git add src/main/java/com/paynest/paynest/payout src/main/webapp/WEB-INF/views/payout
+git commit -m "PAYN-21 Add payout create form with validation"
+```
+
+- Message format: `PAYN-<number> <Verb> what changed`, e.g. `PAYN-21 Fix amount validation on payout form`.
+  No `update`, `fix`, `stuff`.
+- Commit small and often, one working piece at a time.
+- Add your own folders. Use `git add .` only if `git status` shows nothing unexpected.
+
+### Push
+
+```bash
+git push -u origin feature/PAYN-21-payout-create   # first push of the branch
+git push                                            # after that
+```
+
+### Pull request
+
+- PR into `main`, titled `PAYN-21 Payout create form`, with a line on how to test it.
+- Heba assigns a reviewer. Fix review comments on the same branch and push again.
+- **Sai merges.** Don't merge your own PR. After the merge, move the Jira ticket to **Done**.
+
+### Rules
+
+- Only touch your own module's folders.
+- **Shared files** need Sai's OK first: `common/`, `paynest.css`, `pom.xml`, `application.properties`, `head/topbar/sidebar.jspf`.
+- `DemoData.java`: add only inside your module's section.
+- Need a teammate's merged work? Bring main into your branch:
+  `git checkout main && git pull && git checkout <your-branch> && git merge main`
+- No `git push --force`. No passwords in commits; local DB settings go in `application-local.properties`, which git ignores.
 
 ## Tech notes
 
