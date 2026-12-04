@@ -1,25 +1,35 @@
 package com.paynest.paynest.notification.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import com.paynest.paynest.common.demo.DemoData;
 import com.paynest.paynest.notification.model.Notification;
+import com.paynest.paynest.notification.model.NotificationPreferences;
 
 /**
- * Phase 1: notifications live in memory, seeded with demo data.
- * Phase 2: the same methods call NotificationDao instead. Owner: Member A (Sai).
+ * Phase 1: notifications and preferences live in memory, seeded with demo data.
+ * Email and SMS are SIMULATED: we only write a log line and record the channel on the notification.
+ * Phase 2: the same methods call NotificationDao / PreferencesDao instead. Owner: Member A (Sai).
  */
 @Service
 public class NotificationServiceImpl implements NotificationService {
 
+	private static final Logger log = LoggerFactory.getLogger(NotificationServiceImpl.class);
+
 	private final List<Notification> store = new CopyOnWriteArrayList<>();
+	private final Map<Long, NotificationPreferences> preferences = new ConcurrentHashMap<>();
 	private final AtomicLong nextId = new AtomicLong(1);
 
 	public NotificationServiceImpl() {
@@ -45,15 +55,46 @@ public class NotificationServiceImpl implements NotificationService {
 				"SYSTEM", "/compliance/reconciliation", false, t.minusHours(3));
 	}
 
-	private void seed(Long userId, String title, String message, String type, String link,
+	private Notification seed(Long userId, String title, String message, String type, String link,
 			boolean read, LocalDateTime at) {
-		store.add(new Notification(nextId.getAndIncrement(), userId, title, message, type, link, read, at));
+		Notification n = new Notification(nextId.getAndIncrement(), userId, title, message, type, link, read, at);
+		store.add(n);
+		return n;
 	}
+
+	// ------------------------------------------------------------------ sending
 
 	@Override
 	public void notify(Long userId, String title, String message, String link) {
-		seed(userId, title, message, "SYSTEM", link, false, LocalDateTime.now());
+		notify(userId, "SYSTEM", title, message, link);
 	}
+
+	@Override
+	public boolean notify(Long userId, String type, String title, String message, String link) {
+		NotificationPreferences prefs = getPreferences(userId);
+
+		// The only kind a user may switch off completely. Money movements are always delivered.
+		if ("ANNOUNCEMENT".equals(type) && !prefs.isAnnouncementsInApp()) {
+			return false;
+		}
+
+		Notification n = seed(userId, title, message, type, link, false, LocalDateTime.now());
+
+		// Build the "Sent via" text and simulate the extra channels.
+		List<String> channels = new ArrayList<>(List.of("In-app"));
+		if (prefs.emailFor(type)) {
+			channels.add("Email");
+			log.info("[EMAIL simulated] user={} subject=\"{}\"", userId, title);
+		}
+		if (prefs.smsFor(type)) {
+			channels.add("SMS");
+			log.info("[SMS simulated] user={} text=\"{}\"", userId, title);
+		}
+		n.setChannels(String.join(", ", channels));
+		return true;
+	}
+
+	// ------------------------------------------------------------------ reading
 
 	@Override
 	public List<Notification> findForUser(Long userId) {
@@ -61,6 +102,11 @@ public class NotificationServiceImpl implements NotificationService {
 				.filter(n -> n.getUserId().equals(userId))
 				.sorted(Comparator.comparing(Notification::getCreatedAt).reversed())
 				.toList();
+	}
+
+	@Override
+	public List<Notification> findUnreadForUser(Long userId) {
+		return findForUser(userId).stream().filter(n -> !n.isRead()).toList();
 	}
 
 	@Override
@@ -89,5 +135,23 @@ public class NotificationServiceImpl implements NotificationService {
 	@Override
 	public void markAllRead(Long userId) {
 		findForUser(userId).forEach(n -> n.setRead(true));
+	}
+
+	// ------------------------------------------------------------------ preferences
+
+	@Override
+	public NotificationPreferences getPreferences(Long userId) {
+		NotificationPreferences saved = preferences.get(userId);
+		NotificationPreferences p = saved == null ? new NotificationPreferences() : saved.copy();
+		p.setUserId(userId);
+		return p;
+	}
+
+	@Override
+	public void savePreferences(Long userId, NotificationPreferences p) {
+		NotificationPreferences toSave = p.copy();
+		toSave.setUserId(userId);   // always the logged-in user's id, never one sent by the browser
+		preferences.put(userId, toSave);
+		// Phase 2: INSERT ... ON DUPLICATE KEY UPDATE notification_preferences
 	}
 }

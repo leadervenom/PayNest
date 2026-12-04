@@ -20,6 +20,7 @@
         <li><a class="${activeMenu == 'audit-log' ? 'active' : ''}" href="${ctx}/compliance/audit-log"><i class="bi bi-journal-text"></i>Audit Log</a></li>
         <li><a class="${activeMenu == 'reports' ? 'active' : ''}" href="${ctx}/compliance/reports"><i class="bi bi-file-earmark-bar-graph"></i>BNM Reports</a></li>
         <li class="pn-menu-heading">Account</li>
+        <li><a class="${activeMenu == 'notifications' ? 'active' : ''}" href="${ctx}/notifications"><i class="bi bi-bell"></i>Notifications</a></li>
         <li><a class="${activeMenu == 'profile' ? 'active' : ''}" href="${ctx}/profile"><i class="bi bi-person"></i>Profile</a></li>
       </ul>
     </nav>

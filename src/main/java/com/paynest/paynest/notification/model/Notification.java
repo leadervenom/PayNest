@@ -15,6 +15,7 @@ public class Notification {
 	private String linkUrl;
 	private boolean read;
 	private LocalDateTime createdAt;
+	private String channels = "In-app"; // where it was sent, e.g. "In-app, Email, SMS" (email/SMS simulated in Phase 1)
 
 	public Notification() {
 	}
@@ -30,6 +31,29 @@ public class Notification {
 		this.read = read;
 		this.createdAt = createdAt;
 	}
+
+	/** Bootstrap icon for the inbox/detail pages, chosen by type. */
+	public String getIcon() {
+		if (type == null) {
+			return "bi-info-circle";
+		}
+		return switch (type) {
+			case "PAYOUT" -> "bi-cash-coin";
+			case "WITHDRAWAL" -> "bi-bank";
+			case "REINVEST" -> "bi-graph-up-arrow";
+			case "DONATION" -> "bi-heart";
+			case "ANNOUNCEMENT" -> "bi-megaphone";
+			default -> "bi-info-circle";
+		};
+	}
+
+	/** "PAYOUT" -> "Payout", for display. */
+	public String getTypeLabel() {
+		return type == null ? "" : type.charAt(0) + type.substring(1).toLowerCase();
+	}
+
+	public String getChannels() { return channels; }
+	public void setChannels(String channels) { this.channels = channels; }
 
 	public Long getId() { return id; }
 	public void setId(Long id) { this.id = id; }
