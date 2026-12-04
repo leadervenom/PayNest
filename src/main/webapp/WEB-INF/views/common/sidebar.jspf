@@ -1,0 +1,7 @@
+<%-- Picks the right menu for the logged-in role. Use this on pages every role can open
+     (profile, notifications). Role-only pages include their own sidebar-xxx.jspf directly. --%>
+<c:choose>
+  <c:when test="${sessionScope.currentUser.role == 'OFFICER'}"><%@ include file="/WEB-INF/views/common/sidebar-officer.jspf" %></c:when>
+  <c:when test="${sessionScope.currentUser.role == 'ADMIN'}"><%@ include file="/WEB-INF/views/common/sidebar-admin.jspf" %></c:when>
+  <c:otherwise><%@ include file="/WEB-INF/views/common/sidebar-customer.jspf" %></c:otherwise>
+</c:choose>

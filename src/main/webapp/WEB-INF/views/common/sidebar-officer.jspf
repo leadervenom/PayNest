@@ -1,0 +1,24 @@
+<%-- Officer menu. Set activeMenu to the key in quotes to highlight an item. Owner: Member A. --%>
+<aside class="pn-sidebar">
+  <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="pnSidebar" aria-labelledby="pnSidebarLabel">
+    <div class="offcanvas-header d-lg-none">
+      <span class="pn-logo" id="pnSidebarLabel"><img class="pn-logo-img" src="${ctx}/img/logo.png" alt="">PayNest</span>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#pnSidebar" aria-label="Close menu"></button>
+    </div>
+    <nav class="offcanvas-body p-0">
+      <ul class="pn-menu">
+        <li><a class="${activeMenu == 'dashboard' ? 'active' : ''}" href="${ctx}/officer/dashboard"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+        <li class="pn-menu-heading">Payouts</li>
+        <li><a class="${activeMenu == 'payouts' ? 'active' : ''}" href="${ctx}/officer/payouts"><i class="bi bi-cash-stack"></i>Payouts</a></li>
+        <li><a class="${activeMenu == 'approvals' ? 'active' : ''}" href="${ctx}/officer/approvals"><i class="bi bi-check2-square"></i>Approvals<c:if test="${navApprovalCount > 0}"><span class="badge rounded-pill text-bg-warning">${navApprovalCount}</span></c:if></a></li>
+        <li><a class="${activeMenu == 'withdrawals' ? 'active' : ''}" href="${ctx}/officer/withdrawals"><i class="bi bi-bank"></i>Withdrawals queue</a></li>
+        <li class="pn-menu-heading">Compliance</li>
+        <li><a class="${activeMenu == 'reconciliation' ? 'active' : ''}" href="${ctx}/compliance/reconciliation"><i class="bi bi-clipboard-check"></i>Reconciliation</a></li>
+        <li><a class="${activeMenu == 'cases' ? 'active' : ''}" href="${ctx}/compliance/cases"><i class="bi bi-folder2-open"></i>Cases</a></li>
+        <li class="pn-menu-heading">Account</li>
+        <li><a class="${activeMenu == 'notifications' ? 'active' : ''}" href="${ctx}/notifications"><i class="bi bi-bell"></i>Notifications</a></li>
+        <li><a class="${activeMenu == 'profile' ? 'active' : ''}" href="${ctx}/profile"><i class="bi bi-person"></i>Profile</a></li>
+      </ul>
+    </nav>
+  </div>
+</aside>

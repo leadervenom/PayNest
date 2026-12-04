@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local secrets (DB passwords in Phase 2) ###
+application-local.properties

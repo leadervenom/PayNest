@@ -1,0 +1,25 @@
+<%-- Customer menu. Set activeMenu to the key in quotes to highlight an item. Owner: Member A. --%>
+<aside class="pn-sidebar">
+  <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="pnSidebar" aria-labelledby="pnSidebarLabel">
+    <div class="offcanvas-header d-lg-none">
+      <span class="pn-logo" id="pnSidebarLabel"><img class="pn-logo-img" src="${ctx}/img/logo.png" alt="">PayNest</span>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#pnSidebar" aria-label="Close menu"></button>
+    </div>
+    <nav class="offcanvas-body p-0">
+      <ul class="pn-menu">
+        <li><a class="${activeMenu == 'wallet' ? 'active' : ''}" href="${ctx}/wallet"><i class="bi bi-wallet2"></i>My Wallet</a></li>
+        <li><a class="${activeMenu == 'transactions' ? 'active' : ''}" href="${ctx}/wallet/transactions"><i class="bi bi-list-ul"></i>Transactions</a></li>
+        <li><a class="${activeMenu == 'payouts' ? 'active' : ''}" href="${ctx}/payouts"><i class="bi bi-box-arrow-in-down"></i>My Payouts</a></li>
+        <li class="pn-menu-heading">Use my money</li>
+        <li><a class="${activeMenu == 'withdraw' ? 'active' : ''}" href="${ctx}/withdrawals/new"><i class="bi bi-bank"></i>Withdraw</a></li>
+        <li><a class="${activeMenu == 'bank-accounts' ? 'active' : ''}" href="${ctx}/bank-accounts"><i class="bi bi-credit-card-2-front"></i>Bank Accounts</a></li>
+        <li><a class="${activeMenu == 'reinvest' ? 'active' : ''}" href="${ctx}/reinvest"><i class="bi bi-arrow-repeat"></i>Reinvest</a></li>
+        <li><a class="${activeMenu == 'policies' ? 'active' : ''}" href="${ctx}/policies"><i class="bi bi-shield-check"></i>My Policies</a></li>
+        <li><a class="${activeMenu == 'donate' ? 'active' : ''}" href="${ctx}/donate"><i class="bi bi-heart"></i>Donate</a></li>
+        <li class="pn-menu-heading">Account</li>
+        <li><a class="${activeMenu == 'notifications' ? 'active' : ''}" href="${ctx}/notifications"><i class="bi bi-bell"></i>Notifications</a></li>
+        <li><a class="${activeMenu == 'profile' ? 'active' : ''}" href="${ctx}/profile"><i class="bi bi-person"></i>Profile</a></li>
+      </ul>
+    </nav>
+  </div>
+</aside>
