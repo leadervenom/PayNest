@@ -79,6 +79,21 @@ public class WalletServiceImpl implements WalletService {
 	}
 
 	@Override
+	public synchronized void activate(Long userId) {
+		Wallet w = findWalletOrThrow(userId);
+		if (!"PENDING_ACTIVATION".equals(w.getStatus())) {
+			return; // already active or frozen: nothing to do
+		}
+		LocalDateTime now = LocalDateTime.now();
+		w.setStatus("ACTIVE");
+		w.setDisclosureAcceptedAt(now);
+		w.setActivatedAt(now);
+		// BR-07: money held while the wallet was not activated is released now.
+		w.setBalance(w.getBalance().add(w.getHeldBalance()));
+		w.setHeldBalance(Money.of("0.00"));
+	}
+
+	@Override
 	public synchronized Optional<Wallet> findWallet(Long userId) {
 		return wallets.stream().filter(w -> w.getUserId().equals(userId)).findFirst();
 	}
