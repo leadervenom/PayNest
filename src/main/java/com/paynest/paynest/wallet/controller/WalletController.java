@@ -1,0 +1,85 @@
+package com.paynest.paynest.wallet.controller;
+
+import java.util.List;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.SessionAttribute;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import com.paynest.paynest.common.model.CurrentUser;
+import com.paynest.paynest.common.web.NotFoundException;
+import com.paynest.paynest.wallet.model.Wallet;
+import com.paynest.paynest.wallet.model.WalletTransaction;
+import com.paynest.paynest.wallet.service.WalletService;
+
+/**
+ * Customer wallet pages. Owner: Member B (Heba), M2.
+ *
+ * GET /wallet dashboard: balance, last 5 transactions, latest payout - CUSTOMER
+ * GET /wallet/activate eMoney disclosure + consent checkbox - CUSTOMER
+ * POST /wallet/activate accept the terms, activate the wallet - CUSTOMER
+ * (GET /wallet/disclosure is the public read-only terms page, see
+ * disclosure.jsp)
+ */
+@Controller
+public class WalletController {
+
+    private final WalletService walletService;
+
+    public WalletController(WalletService walletService) {
+        this.walletService = walletService;
+    }
+
+    @GetMapping("/wallet")
+    public String dashboard(@SessionAttribute(CurrentUser.SESSION_KEY) CurrentUser me, Model model) {
+        Wallet wallet = myWallet(me);
+        List<WalletTransaction> all = walletService.findTransactions(me.getId());
+
+        model.addAttribute("wallet", wallet);
+        model.addAttribute("recent", all.stream().limit(5).toList());
+        model.addAttribute("latestPayout", all.stream()
+                .filter(t -> "PAYOUT".equals(t.getCategory())).findFirst().orElse(null));
+        return "wallet/dashboard";
+    }
+
+    @GetMapping("/wallet/activate")
+    public String activatePage(@SessionAttribute(CurrentUser.SESSION_KEY) CurrentUser me, Model model) {
+        Wallet wallet = myWallet(me);
+        if (!"PENDING_ACTIVATION".equals(wallet.getStatus())) {
+            return "redirect:/wallet"; // already active or frozen: nothing to activate
+        }
+        model.addAttribute("wallet", wallet);
+        return "wallet/activate";
+    }
+
+    @PostMapping("/wallet/activate")
+    public String activate(@SessionAttribute(CurrentUser.SESSION_KEY) CurrentUser me,
+            @RequestParam(defaultValue = "false") boolean accepted, RedirectAttributes ra) {
+        if (!"PENDING_ACTIVATION".equals(myWallet(me).getStatus())) {
+            return "redirect:/wallet";
+        }
+        // The browser also blocks an unticked box, but the server must check too.
+        if (!accepted) {
+            ra.addFlashAttribute("error", "Please tick the box to accept the eMoney terms before activating.");
+            return "redirect:/wallet/activate";
+        }
+        walletService.activate(me.getId());
+        ra.addFlashAttribute("success", "Your wallet is now active.");
+        return "redirect:/wallet";
+    }
+
+    @GetMapping("/wallet/disclosure")
+    public String disclosure() {
+        return "wallet/disclosure";
+    }
+
+    /** BR-06: we only ever look up the wallet of the logged-in user. */
+    private Wallet myWallet(CurrentUser me) {
+        return walletService.findWallet(me.getId())
+                .orElseThrow(() -> new NotFoundException("No wallet found for this account"));
+    }
+}

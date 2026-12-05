@@ -42,4 +42,12 @@ class WalletServiceImplTest {
 
         assertEquals(Money.of("1250.00"), service.getBalance(DemoData.AMINAH_ID));
     }
+
+    @Test
+    void activationReleasesHeldFunds() {
+        service.activate(DemoData.DANIEL_ID);
+
+        assertEquals(Money.of("150.00"), service.getBalance(DemoData.DANIEL_ID));
+        assertEquals("ACTIVE", service.findWallet(DemoData.DANIEL_ID).orElseThrow().getStatus());
+    }
 }
