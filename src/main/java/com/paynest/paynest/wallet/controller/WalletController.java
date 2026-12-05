@@ -1,5 +1,7 @@
 package com.paynest.paynest.wallet.controller;
 
+import java.time.YearMonth;
+
 import java.util.List;
 
 import org.springframework.stereotype.Controller;
@@ -7,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -75,6 +78,36 @@ public class WalletController {
     @GetMapping("/wallet/disclosure")
     public String disclosure() {
         return "wallet/disclosure";
+    }
+
+    @GetMapping("/wallet/transactions")
+    public String transactions(@SessionAttribute(CurrentUser.SESSION_KEY) CurrentUser me,
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String month,
+            Model model) {
+        myWallet(me); // BR-06: 404 if this user has no wallet
+
+        List<WalletTransaction> filtered = walletService.findTransactions(me.getId()).stream()
+                .filter(t -> type == null || type.isBlank() || type.equals(t.getCategory()))
+                .filter(t -> month == null || month.isBlank()
+                        || YearMonth.from(t.getCreatedAt()).toString().equals(month))
+                .toList();
+
+        model.addAttribute("transactions", filtered);
+        model.addAttribute("selectedType", type);
+        model.addAttribute("selectedMonth", month);
+        return "wallet/transactions";
+    }
+     @GetMapping("/wallet/transactions/{txNo}")
+    public String transactionDetail(@SessionAttribute(CurrentUser.SESSION_KEY) CurrentUser me,
+            @PathVariable String txNo, Model model) {
+        myWallet(me);
+        WalletTransaction tx = walletService.findTransactions(me.getId()).stream()
+                .filter(t -> t.getTxNo().equals(txNo))
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException("Transaction " + txNo + " not found"));
+        model.addAttribute("tx", tx);
+        return "wallet/transaction-detail";
     }
 
     /** BR-06: we only ever look up the wallet of the logged-in user. */
