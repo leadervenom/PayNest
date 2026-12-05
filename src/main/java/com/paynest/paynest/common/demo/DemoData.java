@@ -7,17 +7,25 @@ import java.util.Optional;
 import com.paynest.paynest.common.model.Role;
 import com.paynest.paynest.user.model.User;
 
+//Added by heba
+import java.math.BigDecimal;
+import com.paynest.paynest.common.util.Money;
+import com.paynest.paynest.wallet.model.Wallet;
+import com.paynest.paynest.wallet.model.WalletTransaction;
+
 /**
  * Phase 1 demo data shared by every module, so numbers match across pages
  * (the RM 820.00 payout must be the same RM 820.00 in the wallet).
  *
  * Rules:
- *  - Each member adds their own section below (payouts, wallet transactions, ...).
- *  - Use the user IDs defined here; never invent new IDs for the same people.
- *  - Member C (Tarin) checks the golden-journey numbers stay consistent.
+ * - Each member adds their own section below (payouts, wallet transactions,
+ * ...).
+ * - Use the user IDs defined here; never invent new IDs for the same people.
+ * - Member C (Tarin) checks the golden-journey numbers stay consistent.
  *
  * Golden journey facts everyone uses:
- *  - Payout PN-PO-000123: CLAIM, RM 820.00, for Aminah, created by Farid, approved by Sara.
+ * - Payout PN-PO-000123: CLAIM, RM 820.00, for Aminah, created by Farid,
+ * approved by Sara.
  */
 public final class DemoData {
 
@@ -34,7 +42,8 @@ public final class DemoData {
 
 	private static final LocalDateTime T0 = LocalDateTime.of(2026, 11, 2, 9, 0);
 
-	// ---------------------------------------------------------------- Users (Member A)
+	// ---------------------------------------------------------------- Users
+	// (Member A)
 	public static final List<User> USERS = List.of(
 			new User(AMINAH_ID, Role.CUSTOMER, "Puan Aminah binti Yusof", "720415-10-5566",
 					"aminah@demo.my", "012-345 6789", "ACTIVE", T0, T0.plusDays(30)),
@@ -47,7 +56,28 @@ public final class DemoData {
 			new User(LIM_ID, Role.ADMIN, "Ms Lim Siew Hoon", "810214-07-3308",
 					"lim@demo.my", "012-777 4545", "ACTIVE", T0, T0.plusDays(31)));
 
-	// ---------------------------------------------------------------- Add your module's demo data below
+	// ---------------------------------------------------------------- Add your
+	// module's demo data below
+
+	// ---------------------------------------------------------------- Wallets
+	// (Member B, M2)
+	public static final List<Wallet> WALLETS = List.of(
+			new Wallet(1L, AMINAH_ID, Money.of("1250.00"), Money.of("0.00"), "ACTIVE",
+					T0.plusDays(1), T0.plusDays(1)),
+			new Wallet(2L, DANIEL_ID, Money.of("0.00"), Money.of("150.00"), "PENDING_ACTIVATION",
+					null, null));
+
+	public static final List<WalletTransaction> WALLET_TRANSACTIONS = List.of(
+			new WalletTransaction(1L, "PN-TX-001001", 1L, "CREDIT", "PAYOUT", Money.of("530.00"),
+					Money.of("530.00"), "PAYOUT", "PN-PO-000118", T0.plusDays(2)),
+			new WalletTransaction(2L, "PN-TX-001002", 1L, "DEBIT", "WITHDRAWAL", Money.of("100.00"),
+					Money.of("430.00"), "WITHDRAWAL", "PN-WD-000040", T0.plusDays(8)),
+			new WalletTransaction(3L, "PN-TX-001003", 1L, "DEBIT", "WITHDRAWAL", Money.of("300.00"),
+					Money.of("130.00"), "WITHDRAWAL", "PN-WD-000041", T0.plusDays(10)),
+			new WalletTransaction(4L, "PN-TX-001004", 1L, "CREDIT", "REVERSAL", Money.of("300.00"),
+					Money.of("430.00"), "WITHDRAWAL", "PN-WD-000041", T0.plusDays(10).plusHours(1)),
+			new WalletTransaction(5L, "PN-TX-001005", 1L, "CREDIT", "PAYOUT", Money.of("820.00"),
+					Money.of("1250.00"), "PAYOUT", GOLDEN_PAYOUT_NO, T0.plusDays(18)));
 
 	private DemoData() {
 	}
