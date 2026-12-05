@@ -77,7 +77,9 @@ public final class DemoData {
 			new WalletTransaction(4L, "PN-TX-001004", 1L, "CREDIT", "REVERSAL", Money.of("300.00"),
 					Money.of("430.00"), "WITHDRAWAL", "PN-WD-000041", T0.plusDays(10).plusHours(1)),
 			new WalletTransaction(5L, "PN-TX-001005", 1L, "CREDIT", "PAYOUT", Money.of("820.00"),
-					Money.of("1250.00"), "PAYOUT", GOLDEN_PAYOUT_NO, T0.plusDays(18)));
+					Money.of("1250.00"), "PAYOUT", GOLDEN_PAYOUT_NO, T0.plusDays(18)),
+			new WalletTransaction(6L, "PN-TX-001006", 2L, "CREDIT", "PAYOUT", Money.of("150.00"),
+					Money.of("0.00"), "PAYOUT", "PN-PO-000124", T0.plusDays(19)));;
 
 	private DemoData() {
 	}

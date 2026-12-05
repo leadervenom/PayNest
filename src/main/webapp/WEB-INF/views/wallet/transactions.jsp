@@ -39,7 +39,9 @@
                                                 <input id="month" name="month" type="month" class="form-control"
                                                     value="<c:out value='${selectedMonth}'/>">
                                             </div>
-                                            <div class="col-md-4 d-flex justify-content-end gap-2">
+                                            <div class="col-md-4 d-flex flex-wrap justify-content-end gap-2">
+                                                <a class="btn btn-outline-secondary"
+                                                    href="${ctx}/wallet/statement">Monthly statement</a>
                                                 <a class="btn btn-outline-secondary"
                                                     href="${ctx}/wallet/transactions">Clear</a>
                                                 <button type="submit" class="btn btn-primary">Apply filters</button>
