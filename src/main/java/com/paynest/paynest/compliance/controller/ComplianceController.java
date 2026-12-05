@@ -30,6 +30,7 @@ import com.paynest.paynest.common.model.CurrentUser;
 import com.paynest.paynest.compliance.model.AuditEntry;
 import com.paynest.paynest.compliance.model.BnmReport;
 import com.paynest.paynest.compliance.model.DiscrepancyCase;
+import com.paynest.paynest.compliance.model.UnclaimedFund.AgingGroup;
 import com.paynest.paynest.compliance.service.AuditService;
 import com.paynest.paynest.compliance.service.ComplianceService;
 
@@ -129,7 +130,7 @@ public class ComplianceController {
     public String unclaimed(Model model) {
         model.addAttribute("funds", compliance.unclaimed());
         model.addAttribute("today", compliance.today());
-        model.addAttribute("agingGroups", List.of("0–29 days", "30–89 days", "90+ days"));
+        model.addAttribute("agingGroups", AgingGroup.values());
         return "compliance/unclaimed";
     }
 

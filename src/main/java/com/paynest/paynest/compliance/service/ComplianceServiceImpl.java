@@ -183,6 +183,7 @@ public class ComplianceServiceImpl implements ComplianceService {
         UnclaimedFund fund = funds.get(id);
         if (fund == null) throw new NotFoundException("Unclaimed fund " + id);
         LocalDate date = today();
+        if (!fund.isUnclaimedOn(date)) throw new IllegalArgumentException("Funds become unclaimed after 30 days.");
         if (date.equals(fund.lastReminder())) throw new IllegalArgumentException("A reminder was already sent today.");
         notifications.notify(fund.customerId(), "SYSTEM", "Unclaimed funds reminder",
                 "Funds under " + fund.reference() + " are awaiting claim. Open your wallet to review your account.",
@@ -219,7 +220,7 @@ public class ComplianceServiceImpl implements ComplianceService {
         BigDecimal walletFloat = opening.add(sum(transactions.stream()
                 .filter(tx -> !tx.getCreatedAt().toLocalDate().isAfter(cutoff))
                 .map(tx -> tx.isCredit() ? tx.getAmount() : tx.getAmount().negate()).toList()));
-        BigDecimal unclaimed = sum(funds.values().stream().filter(fund -> !fund.outstandingSince().isAfter(cutoff))
+        BigDecimal unclaimed = sum(funds.values().stream().filter(fund -> fund.isUnclaimedOn(cutoff))
                 .map(UnclaimedFund::amount).toList());
         return new BnmReport(month, Collections.unmodifiableMap(totals), walletFloat, withdrawals, reversals, unclaimed);
     }
