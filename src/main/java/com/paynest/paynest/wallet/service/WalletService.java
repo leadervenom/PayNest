@@ -45,4 +45,19 @@ public interface WalletService {
 	 * released (BR-07).
 	 */
 	void activate(Long userId);
+
+	/** Admin: every wallet (used by /admin/wallets). */
+	List<Wallet> findAllWallets();
+
+	/** Admin: one wallet by its own id. */
+	Optional<Wallet> findWalletById(Long walletId);
+
+	/** Admin: a wallet's ledger, newest first. */
+	List<WalletTransaction> findTransactionsByWalletId(Long walletId);
+
+	/** Admin: ACTIVE becomes FROZEN. */
+	void freeze(Long walletId);
+
+	/** Admin: FROZEN becomes ACTIVE. */
+	void unfreeze(Long walletId);
 }

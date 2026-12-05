@@ -111,6 +111,43 @@ public class WalletServiceImpl implements WalletService {
 				.toList();
 	}
 
+	@Override
+	public synchronized List<Wallet> findAllWallets() {
+		return List.copyOf(wallets);
+	}
+
+	@Override
+	public synchronized Optional<Wallet> findWalletById(Long walletId) {
+		return wallets.stream().filter(w -> w.getId().equals(walletId)).findFirst();
+	}
+
+	@Override
+	public synchronized List<WalletTransaction> findTransactionsByWalletId(Long walletId) {
+		return ledger.stream()
+				.filter(t -> t.getWalletId().equals(walletId))
+				.sorted(Comparator.comparing(WalletTransaction::getCreatedAt).reversed())
+				.toList();
+	}
+
+	@Override
+	public synchronized void freeze(Long walletId) {
+		Wallet w = findWalletById(walletId)
+				.orElseThrow(() -> new IllegalArgumentException("No wallet " + walletId));
+		if (!w.isActive()) {
+			throw new IllegalStateException("Only an ACTIVE wallet can be frozen.");
+		}
+		w.setStatus("FROZEN");
+	}
+
+	@Override
+	public synchronized void unfreeze(Long walletId) {
+		Wallet w = findWalletById(walletId)
+				.orElseThrow(() -> new IllegalArgumentException("No wallet " + walletId));
+		if (!"FROZEN".equals(w.getStatus())) {
+			throw new IllegalStateException("Only a FROZEN wallet can be unfrozen.");
+		}
+		w.setStatus("ACTIVE");
+	}
 	// ------------------------------------------------------------------ helpers
 
 	private Wallet findWalletOrThrow(Long userId) {
