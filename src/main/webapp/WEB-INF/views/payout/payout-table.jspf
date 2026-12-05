@@ -1,0 +1,39 @@
+<div class="card">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th scope="col">Payout</th>
+          <c:if test="${officerView}"><th scope="col">Customer</th></c:if>
+          <th scope="col">Type</th>
+          <th scope="col">Amount</th>
+          <th scope="col">Status</th>
+          <th scope="col">Created</th>
+          <c:if test="${approvalView}"><th scope="col">Reviewer action</th></c:if>
+        </tr>
+      </thead>
+      <tbody>
+        <c:forEach var="p" items="${payouts}">
+          <c:set var="detailBase" value="${officerView ? '/officer/payouts/' : '/payouts/'}"/>
+          <tr>
+            <td><a href="${ctx}${detailBase}${p.no}"><c:out value="${p.no}"/></a></td>
+            <c:if test="${officerView}"><td><c:out value="${p.policy.customerName}"/></td></c:if>
+            <td><c:out value="${p.type}"/></td>
+            <td><pn:money value="${p.amount}"/></td>
+            <td><pn:status value="${p.status}"/></td>
+            <td><pn:date value="${p.createdAt}"/></td>
+            <c:if test="${approvalView}">
+              <td><c:choose>
+                <c:when test="${p.makerId eq sessionScope.currentUser.id}">Awaiting another officer</c:when>
+                <c:otherwise><a href="${ctx}${detailBase}${p.no}">Review</a></c:otherwise>
+              </c:choose></td>
+            </c:if>
+          </tr>
+        </c:forEach>
+        <c:if test="${empty payouts}">
+          <tr><td colspan="${approvalView ? 7 : (officerView ? 6 : 5)}" class="pn-muted py-3">No payouts found.</td></tr>
+        </c:if>
+      </tbody>
+    </table>
+  </div>
+</div>
