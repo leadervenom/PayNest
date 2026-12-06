@@ -12,6 +12,8 @@ import java.math.BigDecimal;
 import com.paynest.paynest.common.util.Money;
 import com.paynest.paynest.wallet.model.Wallet;
 import com.paynest.paynest.wallet.model.WalletTransaction;
+// Added by Mohammed Abdelrahman 
+import com.paynest.paynest.reinvest.model.Product;
 
 /**
  * Phase 1 demo data shared by every module, so numbers match across pages
@@ -78,6 +80,41 @@ public final class DemoData {
 					Money.of("430.00"), "WITHDRAWAL", "PN-WD-000041", T0.plusDays(10).plusHours(1)),
 			new WalletTransaction(5L, "PN-TX-001005", 1L, "CREDIT", "PAYOUT", Money.of("820.00"),
 					Money.of("1250.00"), "PAYOUT", GOLDEN_PAYOUT_NO, T0.plusDays(18)));
+
+	// ---------------------------------------------------------------- M5
+	// Reinvestment
+	// (Member D - Mohammed Abdelrahman) 
+
+	public static final List<Product> PRODUCTS = List.of(
+			new Product(1L, "PRD-001", "Etiqa Life Protection",
+					"LIFE",
+					"Financial protection for you and your family.",
+					Money.of("450.00"), true),
+
+			new Product(2L, "PRD-002", "Etiqa Motor Insurance",
+					"GENERAL",
+					"Protection against vehicle damage and accidents.",
+					Money.of("300.00"), true),
+
+			new Product(3L, "PRD-003", "Etiqa Travel Insurance",
+					"GENERAL",
+					"Protection against unexpected travel incidents.",
+					Money.of("120.00"), true),
+
+			new Product(4L, "PRD-004", "Etiqa Family Takaful",
+					"FAMILY_TAKAFUL",
+					"Financial protection for your family's future.",
+					Money.of("500.00"), true),
+
+			new Product(5L, "PRD-005", "Etiqa Home Takaful",
+					"GENERAL_TAKAFUL",
+					"Protection for your home and belongings.",
+					Money.of("250.00"), true),
+
+			new Product(6L, "PRD-006", "Etiqa Personal Accident",
+					"GENERAL",
+					"Financial protection against accidental injuries.",
+					Money.of("150.00"), true));
 
 	private DemoData() {
 	}
