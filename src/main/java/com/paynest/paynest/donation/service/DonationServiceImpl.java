@@ -64,9 +64,7 @@ public class DonationServiceImpl implements DonationService {
             return 0;
         }
 
-        BigDecimal raised = getRaisedAmount(charityId);
-
-        int percentage = raised
+        int percentage = getRaisedAmount(charityId)
                 .multiply(BigDecimal.valueOf(100))
                 .divide(
                         charity.getTargetAmount(),
@@ -94,5 +92,37 @@ public class DonationServiceImpl implements DonationService {
                 .filter(d -> d.getUserId().equals(userId))
                 .filter(d -> d.getRefNo().equalsIgnoreCase(refNo))
                 .findFirst();
+    }
+
+    @Override
+    public List<Donation> findAllDonations() {
+        return DemoData.DONATIONS;
+    }
+
+    @Override
+    public long getDonorCount(Long charityId) {
+
+        return findAllDonations().stream()
+                .filter(d -> d.getCharityId().equals(charityId))
+                .map(Donation::getUserId)
+                .distinct()
+                .count();
+    }
+
+    @Override
+    public long getDonationCount(Long charityId) {
+
+        return findAllDonations().stream()
+                .filter(d -> d.getCharityId().equals(charityId))
+                .count();
+    }
+
+    @Override
+    public BigDecimal getRecordedDonationTotal(Long charityId) {
+
+        return findAllDonations().stream()
+                .filter(d -> d.getCharityId().equals(charityId))
+                .map(Donation::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }
