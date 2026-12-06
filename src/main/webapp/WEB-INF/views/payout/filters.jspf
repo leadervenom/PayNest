@@ -1,0 +1,35 @@
+<form class="card mb-3" method="get" action="${ctx}${listPath}">
+  <div class="card-body row g-3 align-items-end">
+    <c:if test="${mine}"><input type="hidden" name="mine" value="true"></c:if>
+    <div class="col-sm-6 col-xl-2">
+      <label class="form-label" for="type">Payout type</label>
+      <select class="form-select" id="type" name="type" >
+        <option value="">All</option>
+        <c:forEach var="option" items="${types}">
+          <option value="${option}" ${option.name() eq param.type ? 'selected' : ''}><c:out value="${option}"/></option>
+        </c:forEach>
+      </select>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <label class="form-label" for="status">Status</label>
+      <select class="form-select" id="status" name="status" >
+        <option value="">All</option>
+        <c:forEach var="option" items="${statuses}">
+          <option value="${option}" ${option.name() eq param.status ? 'selected' : ''}><c:out value="${option}"/></option>
+        </c:forEach>
+      </select>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+      <label class="form-label" for="from">Created from</label>
+      <input class="form-control" type="date" id="from" name="from" value='<c:out value="${param.from}"/>'>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+      <label class="form-label" for="to">Created to</label>
+      <input class="form-control" type="date" id="to" name="to" value='<c:out value="${param.to}"/>'>
+    </div>
+    <div class="col-xl-auto">
+      <button class="btn btn-outline-secondary" type="submit">Filter</button>
+      <a class="btn btn-link" href="${ctx}${listPath}">Reset</a>
+    </div>
+  </div>
+</form>
