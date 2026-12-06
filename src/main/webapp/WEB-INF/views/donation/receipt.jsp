@@ -182,6 +182,14 @@
                     </div>
 
                     <div class="d-flex flex-wrap gap-2 d-print-none">
+                        <a href="${ctx}/donations"
+                           class="btn btn-outline-primary">
+
+                            <i class="bi bi-clock-history me-1"></i>
+                            View Donation History
+
+                        </a>
+
 
                         <a href="${ctx}/donate"
                            class="btn btn-primary">
