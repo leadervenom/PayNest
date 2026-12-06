@@ -25,6 +25,14 @@
         </div>
 
         <div class="pn-page-actions">
+            <a href="${ctx}/donations"
+               class="btn btn-primary">
+
+                <i class="bi bi-clock-history me-1"></i>
+                Donation History
+
+            </a>
+
             <a href="${ctx}/wallet"
                class="btn btn-outline-secondary">
                 Back to Wallet
