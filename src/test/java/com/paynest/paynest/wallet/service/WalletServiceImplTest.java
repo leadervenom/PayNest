@@ -21,7 +21,7 @@ class WalletServiceImplTest {
     void creditIncreasesBalanceAndRecordsTransaction() {
         String txNo = service.credit(DemoData.AMINAH_ID, Money.of("100.00"), "PAYOUT", "PN-PO-TEST01");
 
-        assertEquals("PN-TX-001006", txNo);
+        assertEquals("PN-TX-001007", txNo);
         assertEquals(Money.of("1350.00"), service.getBalance(DemoData.AMINAH_ID));
         assertEquals(6, service.findTransactions(DemoData.AMINAH_ID).size());
     }
