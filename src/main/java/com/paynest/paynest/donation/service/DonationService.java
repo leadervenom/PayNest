@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.paynest.paynest.donation.model.Charity;
+import com.paynest.paynest.donation.model.Donation;
 
 public interface DonationService {
 
@@ -17,4 +18,10 @@ public interface DonationService {
     BigDecimal getRaisedAmount(Long charityId);
 
     int getProgressPercentage(Long charityId);
+
+    List<Donation> findDonationsByUserId(Long userId);
+
+    Optional<Donation> findDonationByRefNo(
+            String refNo,
+            Long userId);
 }

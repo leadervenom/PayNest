@@ -9,12 +9,14 @@ import org.springframework.stereotype.Service;
 
 import com.paynest.paynest.common.demo.DemoData;
 import com.paynest.paynest.donation.model.Charity;
+import com.paynest.paynest.donation.model.Donation;
 
 @Service
 public class DonationServiceImpl implements DonationService {
 
     @Override
     public List<Charity> findAllActiveCharities() {
+
         return DemoData.CHARITIES.stream()
                 .filter(Charity::isActive)
                 .toList();
@@ -27,6 +29,7 @@ public class DonationServiceImpl implements DonationService {
 
     @Override
     public Optional<Charity> findCharityById(Long id) {
+
         return DemoData.CHARITIES.stream()
                 .filter(c -> c.getId().equals(id))
                 .findFirst();
@@ -72,5 +75,24 @@ public class DonationServiceImpl implements DonationService {
                 .intValue();
 
         return Math.max(0, Math.min(100, percentage));
+    }
+
+    @Override
+    public List<Donation> findDonationsByUserId(Long userId) {
+
+        return DemoData.DONATIONS.stream()
+                .filter(d -> d.getUserId().equals(userId))
+                .toList();
+    }
+
+    @Override
+    public Optional<Donation> findDonationByRefNo(
+            String refNo,
+            Long userId) {
+
+        return DemoData.DONATIONS.stream()
+                .filter(d -> d.getUserId().equals(userId))
+                .filter(d -> d.getRefNo().equalsIgnoreCase(refNo))
+                .findFirst();
     }
 }

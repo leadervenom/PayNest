@@ -267,18 +267,10 @@
 
                         </div>
 
-                        <div class="alert alert-info">
-
-                            <small>
-                                Donation review and confirmation
-                                will be enabled in PAYN-42.
-                            </small>
-
-                        </div>
+                        
 
                         <button type="submit"
-                                class="btn btn-primary w-100 mb-2"
-                                disabled>
+                                class="btn btn-primary w-100 mb-2">
 
                             Continue to Review
                             <i class="bi bi-arrow-right ms-1"></i>
