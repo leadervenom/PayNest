@@ -19,7 +19,7 @@ import com.paynest.paynest.reinvest.model.Product;
 import com.paynest.paynest.reinvest.model.Reinvestment;
 import com.paynest.paynest.reinvest.model.Policy;
 import java.time.LocalDate;
-
+import com.paynest.paynest.donation.model.Charity;
 /**
  * Phase 1 demo data shared by every module, so numbers match across pages
  * (the RM 820.00 payout must be the same RM 820.00 in the wallet).
@@ -187,6 +187,34 @@ public final class DemoData {
                     LocalDate.of(2025, 8, 1),
                     LocalDate.of(2026, 8, 1),
                     Money.of("500.00")));
+
+    // M6 Donation (Member D - Mohammed Abdelrahman)
+
+    public static final List<Charity> CHARITIES = List.of(
+
+            new Charity(
+                    1L,
+                    "Education for Every Child",
+                    "Support school supplies, learning materials and educational opportunities for underprivileged children.",
+                    "EDUCATION",
+                    Money.of("20000.00"),
+                    true),
+
+            new Charity(
+                    2L,
+                    "Community Food Assistance",
+                    "Provide essential food supplies to families and communities in need.",
+                    "COMMUNITY",
+                    Money.of("15000.00"),
+                    true),
+
+            new Charity(
+                    3L,
+                    "Healthcare for All",
+                    "Support access to essential healthcare and medical assistance for vulnerable communities.",
+                    "HEALTHCARE",
+                    Money.of("30000.00"),
+                    true));
 
     private DemoData() {
     }
