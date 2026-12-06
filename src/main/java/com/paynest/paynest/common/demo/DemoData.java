@@ -20,6 +20,7 @@ import com.paynest.paynest.reinvest.model.Reinvestment;
 import com.paynest.paynest.reinvest.model.Policy;
 import java.time.LocalDate;
 import com.paynest.paynest.donation.model.Charity;
+import com.paynest.paynest.donation.model.Donation;
 /**
  * Phase 1 demo data shared by every module, so numbers match across pages
  * (the RM 820.00 payout must be the same RM 820.00 in the wallet).
@@ -215,6 +216,37 @@ public final class DemoData {
                     "HEALTHCARE",
                     Money.of("30000.00"),
                     true));
+
+    // Donation transactions (Member D - Mohammed Abdelrahman)
+
+    public static final List<Donation> DONATIONS = List.of(
+
+            new Donation(
+                    1L,
+                    "PN-DN-000001",
+                    AMINAH_ID,
+                    1L,
+                    Money.of("20.00"),
+                    false,
+                    T0.plusDays(21)),
+
+            new Donation(
+                    2L,
+                    "PN-DN-000002",
+                    AMINAH_ID,
+                    2L,
+                    Money.of("50.00"),
+                    true,
+                    T0.plusDays(22)),
+
+            new Donation(
+                    3L,
+                    "PN-DN-000003",
+                    DANIEL_ID,
+                    3L,
+                    Money.of("10.00"),
+                    false,
+                    T0.plusDays(10)));
 
     private DemoData() {
     }
