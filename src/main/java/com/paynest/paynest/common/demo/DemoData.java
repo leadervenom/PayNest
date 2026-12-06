@@ -1,3 +1,4 @@
+
 package com.paynest.paynest.common.demo;
 
 import java.time.LocalDateTime;
@@ -12,8 +13,12 @@ import java.math.BigDecimal;
 import com.paynest.paynest.common.util.Money;
 import com.paynest.paynest.wallet.model.Wallet;
 import com.paynest.paynest.wallet.model.WalletTransaction;
-// Added by Mohammed Abdelrahman 
+
+// Added by Mohammed Abdelrahman
 import com.paynest.paynest.reinvest.model.Product;
+import com.paynest.paynest.reinvest.model.Reinvestment;
+import com.paynest.paynest.reinvest.model.Policy;
+import java.time.LocalDate;
 
 /**
  * Phase 1 demo data shared by every module, so numbers match across pages
@@ -31,102 +36,169 @@ import com.paynest.paynest.reinvest.model.Product;
  */
 public final class DemoData {
 
-	/** Shared Phase 1 demo password for every account (also in the README). */
-	public static final String DEMO_PASSWORD = "demo1234";
+    /** Shared Phase 1 demo password for every account (also in the README). */
+    public static final String DEMO_PASSWORD = "demo1234";
 
-	public static final long AMINAH_ID = 1L;
-	public static final long DANIEL_ID = 2L;
-	public static final long FARID_ID = 3L;
-	public static final long SARA_ID = 4L;
-	public static final long LIM_ID = 5L;
+    public static final long AMINAH_ID = 1L;
+    public static final long DANIEL_ID = 2L;
+    public static final long FARID_ID = 3L;
+    public static final long SARA_ID = 4L;
+    public static final long LIM_ID = 5L;
 
-	public static final String GOLDEN_PAYOUT_NO = "PN-PO-000123";
+    public static final String GOLDEN_PAYOUT_NO = "PN-PO-000123";
 
-	private static final LocalDateTime T0 = LocalDateTime.of(2026, 11, 2, 9, 0);
+    private static final LocalDateTime T0 = LocalDateTime.of(2026, 11, 2, 9, 0);
 
-	// ---------------------------------------------------------------- Users
-	// (Member A)
-	public static final List<User> USERS = List.of(
-			new User(AMINAH_ID, Role.CUSTOMER, "Puan Aminah binti Yusof", "720415-10-5566",
-					"aminah@demo.my", "012-345 6789", "ACTIVE", T0, T0.plusDays(30)),
-			new User(DANIEL_ID, Role.CUSTOMER, "Daniel Tan Wei Ming", "990107-14-2231",
-					"daniel@demo.my", "017-888 1200", "ACTIVE", T0, T0.plusDays(29)),
-			new User(FARID_ID, Role.OFFICER, "Encik Farid bin Hassan", "880622-08-4417",
-					"farid@demo.my", "019-220 3344", "ACTIVE", T0, T0.plusDays(31)),
-			new User(SARA_ID, Role.OFFICER, "Sara Lee Mei Ling", "910930-10-7782",
-					"sara@demo.my", "016-551 0099", "ACTIVE", T0, T0.plusDays(31)),
-			new User(LIM_ID, Role.ADMIN, "Ms Lim Siew Hoon", "810214-07-3308",
-					"lim@demo.my", "012-777 4545", "ACTIVE", T0, T0.plusDays(31)));
+    // ---------------------------------------------------------------- Users
+    // (Member A)
+    public static final List<User> USERS = List.of(
+            new User(AMINAH_ID, Role.CUSTOMER, "Puan Aminah binti Yusof", "720415-10-5566",
+                    "aminah@demo.my", "012-345 6789", "ACTIVE", T0, T0.plusDays(30)),
+            new User(DANIEL_ID, Role.CUSTOMER, "Daniel Tan Wei Ming", "990107-14-2231",
+                    "daniel@demo.my", "017-888 1200", "ACTIVE", T0, T0.plusDays(29)),
+            new User(FARID_ID, Role.OFFICER, "Encik Farid bin Hassan", "880622-08-4417",
+                    "farid@demo.my", "019-220 3344", "ACTIVE", T0, T0.plusDays(31)),
+            new User(SARA_ID, Role.OFFICER, "Sara Lee Mei Ling", "910930-10-7782",
+                    "sara@demo.my", "016-551 0099", "ACTIVE", T0, T0.plusDays(31)),
+            new User(LIM_ID, Role.ADMIN, "Ms Lim Siew Hoon", "810214-07-3308",
+                    "lim@demo.my", "012-777 4545", "ACTIVE", T0, T0.plusDays(31)));
 
-	// ---------------------------------------------------------------- Add your
-	// module's demo data below
+    // ---------------------------------------------------------------- Add your
+    // module's demo data below
 
-	// ---------------------------------------------------------------- Wallets
-	// (Member B, M2)
-	public static final List<Wallet> WALLETS = List.of(
-			new Wallet(1L, AMINAH_ID, Money.of("1250.00"), Money.of("0.00"), "ACTIVE",
-					T0.plusDays(1), T0.plusDays(1)),
-			new Wallet(2L, DANIEL_ID, Money.of("0.00"), Money.of("150.00"), "PENDING_ACTIVATION",
-					null, null));
+    // ---------------------------------------------------------------- Wallets
+    // (Member B, M2)
+    public static final List<Wallet> WALLETS = List.of(
+            new Wallet(1L, AMINAH_ID, Money.of("1250.00"), Money.of("0.00"), "ACTIVE",
+                    T0.plusDays(1), T0.plusDays(1)),
+            new Wallet(2L, DANIEL_ID, Money.of("0.00"), Money.of("150.00"), "PENDING_ACTIVATION",
+                    null, null));
 
-	public static final List<WalletTransaction> WALLET_TRANSACTIONS = List.of(
-			new WalletTransaction(1L, "PN-TX-001001", 1L, "CREDIT", "PAYOUT", Money.of("530.00"),
-					Money.of("530.00"), "PAYOUT", "PN-PO-000118", T0.plusDays(2)),
-			new WalletTransaction(2L, "PN-TX-001002", 1L, "DEBIT", "WITHDRAWAL", Money.of("100.00"),
-					Money.of("430.00"), "WITHDRAWAL", "PN-WD-000040", T0.plusDays(8)),
-			new WalletTransaction(3L, "PN-TX-001003", 1L, "DEBIT", "WITHDRAWAL", Money.of("300.00"),
-					Money.of("130.00"), "WITHDRAWAL", "PN-WD-000041", T0.plusDays(10)),
-			new WalletTransaction(4L, "PN-TX-001004", 1L, "CREDIT", "REVERSAL", Money.of("300.00"),
-					Money.of("430.00"), "WITHDRAWAL", "PN-WD-000041", T0.plusDays(10).plusHours(1)),
-			new WalletTransaction(5L, "PN-TX-001005", 1L, "CREDIT", "PAYOUT", Money.of("820.00"),
-					Money.of("1250.00"), "PAYOUT", GOLDEN_PAYOUT_NO, T0.plusDays(18)));
+    public static final List<WalletTransaction> WALLET_TRANSACTIONS = List.of(
+            new WalletTransaction(1L, "PN-TX-001001", 1L, "CREDIT", "PAYOUT", Money.of("530.00"),
+                    Money.of("530.00"), "PAYOUT", "PN-PO-000118", T0.plusDays(2)),
+            new WalletTransaction(2L, "PN-TX-001002", 1L, "DEBIT", "WITHDRAWAL", Money.of("100.00"),
+                    Money.of("430.00"), "WITHDRAWAL", "PN-WD-000040", T0.plusDays(8)),
+            new WalletTransaction(3L, "PN-TX-001003", 1L, "DEBIT", "WITHDRAWAL", Money.of("300.00"),
+                    Money.of("130.00"), "WITHDRAWAL", "PN-WD-000041", T0.plusDays(10)),
+            new WalletTransaction(4L, "PN-TX-001004", 1L, "CREDIT", "REVERSAL", Money.of("300.00"),
+                    Money.of("430.00"), "WITHDRAWAL", "PN-WD-000041", T0.plusDays(10).plusHours(1)),
+            new WalletTransaction(5L, "PN-TX-001005", 1L, "CREDIT", "PAYOUT", Money.of("820.00"),
+                    Money.of("1250.00"), "PAYOUT", GOLDEN_PAYOUT_NO, T0.plusDays(18)));
 
-	// ---------------------------------------------------------------- M5
-	// Reinvestment
-	// (Member D - Mohammed Abdelrahman) 
+    // ---------------------------------------------------------------- M5
+    // Reinvestment
+    // (Member D - Mohammed Abdelrahman)
 
-	public static final List<Product> PRODUCTS = List.of(
-			new Product(1L, "PRD-001", "Etiqa Life Protection",
-					"LIFE",
-					"Financial protection for you and your family.",
-					Money.of("450.00"), true),
+    public static final List<Product> PRODUCTS = List.of(
+            new Product(1L, "PRD-001", "Etiqa Life Protection",
+                    "LIFE",
+                    "Financial protection for you and your family.",
+                    Money.of("450.00"), true),
 
-			new Product(2L, "PRD-002", "Etiqa Motor Insurance",
-					"GENERAL",
-					"Protection against vehicle damage and accidents.",
-					Money.of("300.00"), true),
+            new Product(2L, "PRD-002", "Etiqa Motor Insurance",
+                    "GENERAL",
+                    "Protection against vehicle damage and accidents.",
+                    Money.of("300.00"), true),
 
-			new Product(3L, "PRD-003", "Etiqa Travel Insurance",
-					"GENERAL",
-					"Protection against unexpected travel incidents.",
-					Money.of("120.00"), true),
+            new Product(3L, "PRD-003", "Etiqa Travel Insurance",
+                    "GENERAL",
+                    "Protection against unexpected travel incidents.",
+                    Money.of("120.00"), true),
 
-			new Product(4L, "PRD-004", "Etiqa Family Takaful",
-					"FAMILY_TAKAFUL",
-					"Financial protection for your family's future.",
-					Money.of("500.00"), true),
+            new Product(4L, "PRD-004", "Etiqa Family Takaful",
+                    "FAMILY_TAKAFUL",
+                    "Financial protection for your family's future.",
+                    Money.of("500.00"), true),
 
-			new Product(5L, "PRD-005", "Etiqa Home Takaful",
-					"GENERAL_TAKAFUL",
-					"Protection for your home and belongings.",
-					Money.of("250.00"), true),
+            new Product(5L, "PRD-005", "Etiqa Home Takaful",
+                    "GENERAL_TAKAFUL",
+                    "Protection for your home and belongings.",
+                    Money.of("250.00"), true),
 
-			new Product(6L, "PRD-006", "Etiqa Personal Accident",
-					"GENERAL",
-					"Financial protection against accidental injuries.",
-					Money.of("150.00"), true));
+            new Product(6L, "PRD-006", "Etiqa Personal Accident",
+                    "GENERAL",
+                    "Financial protection against accidental injuries.",
+                    Money.of("150.00"), true));
 
-	private DemoData() {
-	}
+    // Reinvestment transactions (Member D)
 
-	public static Optional<User> findUserByEmail(String email) {
-		if (email == null) {
-			return Optional.empty();
-		}
-		return USERS.stream().filter(u -> u.getEmail().equalsIgnoreCase(email.trim())).findFirst();
-	}
+    public static final List<Reinvestment> REINVESTMENTS = List.of(
+            new Reinvestment(
+                    1L,
+                    "PN-RI-000001",
+                    AMINAH_ID,
+                    2L,
+                    null,
+                    "NEW",
+                    Money.of("300.00"),
+                    T0.plusDays(19)),
 
-	public static Optional<User> findUserById(Long id) {
-		return USERS.stream().filter(u -> u.getId().equals(id)).findFirst();
-	}
+            new Reinvestment(
+                    2L,
+                    "PN-RI-000002",
+                    AMINAH_ID,
+                    3L,
+                    null,
+                    "NEW",
+                    Money.of("120.00"),
+                    T0.plusDays(20)));
+
+    // Policies (Member D - Mohammed Abdelrahman)
+
+    public static final List<Policy> POLICIES = List.of(
+
+            new Policy(
+                    1L,
+                    "PN-PL-000001",
+                    AMINAH_ID,
+                    2L,
+                    "ACTIVE",
+                    LocalDate.of(2025, 12, 20),
+                    LocalDate.of(2026, 12, 20),
+                    Money.of("300.00")),
+
+            new Policy(
+                    2L,
+                    "PN-PL-000002",
+                    AMINAH_ID,
+                    1L,
+                    "ACTIVE",
+                    LocalDate.of(2026, 6, 1),
+                    LocalDate.of(2027, 6, 1),
+                    Money.of("450.00")),
+
+            new Policy(
+                    3L,
+                    "PN-PL-000003",
+                    AMINAH_ID,
+                    3L,
+                    "EXPIRED",
+                    LocalDate.of(2025, 10, 1),
+                    LocalDate.of(2026, 10, 1),
+                    Money.of("120.00")),
+
+            new Policy(
+                    4L,
+                    "PN-PL-000004",
+                    DANIEL_ID,
+                    4L,
+                    "LAPSED",
+                    LocalDate.of(2025, 8, 1),
+                    LocalDate.of(2026, 8, 1),
+                    Money.of("500.00")));
+
+    private DemoData() {
+    }
+
+    public static Optional<User> findUserByEmail(String email) {
+        if (email == null) {
+            return Optional.empty();
+        }
+        return USERS.stream().filter(u -> u.getEmail().equalsIgnoreCase(email.trim())).findFirst();
+    }
+
+    public static Optional<User> findUserById(Long id) {
+        return USERS.stream().filter(u -> u.getId().equals(id)).findFirst();
+    }
 }
