@@ -24,4 +24,12 @@ public interface DonationService {
     Optional<Donation> findDonationByRefNo(
             String refNo,
             Long userId);
+
+    List<Donation> findAllDonations();
+
+    long getDonorCount(Long charityId);
+
+    long getDonationCount(Long charityId);
+
+    BigDecimal getRecordedDonationTotal(Long charityId);
 }
