@@ -9,7 +9,7 @@
 <%@ include file="/WEB-INF/views/common/sidebar-customer.jspf" %>
 
 <main class="pn-content">
-    <nav class="pn-breadcrumb"><a href="${ctx}/wallet">Wallet</a> / <a href="${ctx}/withdrawals/new">Withdraw</a> / <c:out value="${withdrawal.withdrawalNo}"/></nav>
+    <nav class="pn-breadcrumb"><a href="${ctx}/wallet">Wallet</a> / <a href="${ctx}/withdrawals">Withdrawals</a> / <c:out value="${withdrawal.withdrawalNo}"/></nav>
     <div class="pn-page-header">
         <div><h1>Withdrawal receipt</h1></div>
     </div>
@@ -70,6 +70,7 @@
 
             <div class="d-flex gap-2 justify-content-end d-print-none">
                 <button type="button" class="btn btn-outline-secondary" data-pn-print>Print</button>
+                <a href="${ctx}/withdrawals" class="btn btn-outline-secondary">Withdrawal history</a>
                 <a href="${ctx}/wallet" class="btn btn-primary">Back to wallet</a>
             </div>
         </div>

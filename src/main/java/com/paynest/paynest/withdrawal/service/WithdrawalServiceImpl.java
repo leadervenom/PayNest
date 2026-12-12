@@ -3,6 +3,7 @@ package com.paynest.paynest.withdrawal.service;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -74,6 +75,23 @@ public class WithdrawalServiceImpl implements WithdrawalService {
 		}
 		return withdrawals.stream().filter(w -> Objects.equals(w.getWalletId(), wallet.get().getId())
 				&& Objects.equals(w.getWithdrawalNo(), withdrawalNo)).findFirst();
+	}
+
+	@Override
+	public synchronized List<Withdrawal> findByUser(Long userId, String status, String query) {
+		Optional<Wallet> wallet = walletService.findWallet(userId);
+		if (wallet.isEmpty()) {
+			return List.of();
+		}
+		String normalizedQuery = query == null || query.isBlank() ? null : query.trim().toLowerCase(Locale.ROOT);
+		return withdrawals.stream()
+				.filter(w -> Objects.equals(w.getWalletId(), wallet.get().getId()))
+				.filter(w -> status == null || status.isBlank() || w.getStatus().equalsIgnoreCase(status))
+				.filter(w -> normalizedQuery == null
+						|| w.getWithdrawalNo().toLowerCase(Locale.ROOT).contains(normalizedQuery))
+				.sorted(Comparator.comparing(Withdrawal::getRequestedAt).reversed()
+						.thenComparing(Withdrawal::getId, Comparator.reverseOrder()))
+				.toList();
 	}
 
 	private Withdrawal copy(Withdrawal w) {

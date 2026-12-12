@@ -16,6 +16,9 @@
             <h1>Withdraw to bank</h1>
             <p class="pn-muted">Move money from your PayNest wallet to one of your saved bank accounts.</p>
         </div>
+        <div class="pn-page-actions">
+            <a href="${ctx}/withdrawals" class="btn btn-outline-secondary">Withdrawal history</a>
+        </div>
     </div>
     <%@ include file="/WEB-INF/views/common/flash.jspf" %>
 
