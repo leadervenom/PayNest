@@ -13,6 +13,8 @@ import java.math.BigDecimal;
 import com.paynest.paynest.common.util.Money;
 import com.paynest.paynest.wallet.model.Wallet;
 import com.paynest.paynest.wallet.model.WalletTransaction;
+import com.paynest.paynest.withdrawal.model.BankAccount;
+import com.paynest.paynest.withdrawal.model.Withdrawal;
 
 // Added by Mohammed Abdelrahman
 import com.paynest.paynest.reinvest.model.Product;
@@ -88,6 +90,21 @@ public final class DemoData {
                     Money.of("1250.00"), "PAYOUT", GOLDEN_PAYOUT_NO, T0.plusDays(18)),
             new WalletTransaction(6L, "PN-TX-001006", 2L, "CREDIT", "PAYOUT", Money.of("150.00"),
                     Money.of("0.00"), "PAYOUT", "PN-PO-000124", T0.plusDays(19)));
+
+    // ---- Bank accounts (Member B, M4)
+    public static final List<BankAccount> BANK_ACCOUNTS = List.of(
+            new BankAccount(1L, AMINAH_ID, "Maybank", "1122334455678", "Puan Aminah binti Yusof", true,
+                    T0.plusDays(1)),
+            new BankAccount(2L, AMINAH_ID, "CIMB Bank", "7001234569012", "Puan Aminah binti Yusof", false,
+                    T0.plusDays(1).plusHours(1)));
+
+    // ---- Withdrawals (Member B, M4)
+    public static final List<Withdrawal> WITHDRAWALS = List.of(
+            new Withdrawal(1L, "PN-WD-000040", 1L, 1L, Money.of("100.00"), "COMPLETED",
+                    "GW-MBB-000040", null, T0.plusDays(8), FARID_ID, T0.plusDays(8).plusHours(2)),
+            new Withdrawal(2L, "PN-WD-000041", 1L, 2L, Money.of("300.00"), "FAILED",
+                    null, "The receiving bank could not credit the account (simulated).",
+                    T0.plusDays(10), SARA_ID, T0.plusDays(10).plusHours(1)));
 
     // ---------------------------------------------------------------- M5
     // Reinvestment
