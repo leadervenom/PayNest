@@ -26,16 +26,18 @@ public class WithdrawalServiceImpl implements WithdrawalService {
 	private final BankAccountService bankAccountService;
 	private final AuditService auditService;
 	private final NotificationService notificationService;
+	private final PaymentGateway paymentGateway;
 	private final List<Withdrawal> withdrawals = new ArrayList<>();
 	private long nextId;
 	private long nextNumber;
 
 	public WithdrawalServiceImpl(WalletService walletService, BankAccountService bankAccountService,
-			AuditService auditService, NotificationService notificationService) {
+			AuditService auditService, NotificationService notificationService, PaymentGateway paymentGateway) {
 		this.walletService = walletService;
 		this.bankAccountService = bankAccountService;
 		this.auditService = auditService;
 		this.notificationService = notificationService;
+		this.paymentGateway = paymentGateway;
 		for (Withdrawal withdrawal : DemoData.WITHDRAWALS) {
 			withdrawals.add(copy(withdrawal));
 		}
@@ -92,6 +94,103 @@ public class WithdrawalServiceImpl implements WithdrawalService {
 				.sorted(Comparator.comparing(Withdrawal::getRequestedAt).reversed()
 						.thenComparing(Withdrawal::getId, Comparator.reverseOrder()))
 				.toList();
+	}
+
+	@Override
+	public synchronized List<Withdrawal> findOpen() {
+		return withdrawals.stream()
+				.filter(w -> "PENDING".equals(w.getStatus()) || "PROCESSING".equals(w.getStatus()))
+				.sorted(Comparator.comparing(Withdrawal::getRequestedAt)
+						.thenComparing(Withdrawal::getId))
+				.toList();
+	}
+
+	@Override
+	public synchronized List<Withdrawal> findFailed() {
+		return withdrawals.stream()
+				.filter(w -> "FAILED".equals(w.getStatus()))
+				.sorted(Comparator.comparing(Withdrawal::getRequestedAt).reversed()
+						.thenComparing(Withdrawal::getId, Comparator.reverseOrder()))
+				.toList();
+	}
+
+	@Override
+	public synchronized Optional<Withdrawal> findByNo(String withdrawalNo) {
+		return withdrawals.stream().filter(w -> Objects.equals(w.getWithdrawalNo(), withdrawalNo)).findFirst();
+	}
+
+	@Override
+	public synchronized Withdrawal startProcessing(Long officerId, String no) {
+		Withdrawal withdrawal = findOrThrow(no);
+		if (!"PENDING".equals(withdrawal.getStatus())) {
+			throw new IllegalStateException("Only a pending withdrawal can be started.");
+		}
+		Long customerUserId = customerUserId(withdrawal);
+		withdrawal.setStatus("PROCESSING");
+		String money = Money.format(withdrawal.getAmount());
+		auditService.log(officerId, "WITHDRAWAL_PROCESSING", "WITHDRAWAL", no, money);
+		notificationService.notify(customerUserId, "WITHDRAWAL", "Withdrawal being processed",
+				money + " (" + no + ") is being processed.", "/withdrawals/" + no);
+		return withdrawal;
+	}
+
+	@Override
+	public synchronized Withdrawal complete(Long officerId, String no) {
+		Withdrawal withdrawal = findOrThrow(no);
+		if (!"PROCESSING".equals(withdrawal.getStatus())) {
+			throw new IllegalStateException("Only a withdrawal that is being processed can be completed.");
+		}
+		Long customerUserId = customerUserId(withdrawal);
+		String gatewayRef = paymentGateway.send(withdrawal);
+		LocalDateTime processedAt = LocalDateTime.now();
+		withdrawal.setGatewayRef(gatewayRef);
+		withdrawal.setStatus("COMPLETED");
+		withdrawal.setProcessedBy(officerId);
+		withdrawal.setProcessedAt(processedAt);
+		String money = Money.format(withdrawal.getAmount());
+		auditService.log(officerId, "WITHDRAWAL_COMPLETED", "WITHDRAWAL", no,
+				money + ", bank reference " + gatewayRef);
+		notificationService.notify(customerUserId, "WITHDRAWAL", "Withdrawal completed",
+				money + " (" + no + ") was sent to your bank account.", "/withdrawals/" + no);
+		return withdrawal;
+	}
+
+	@Override
+	public synchronized Withdrawal fail(Long officerId, String no, String reason) {
+		Withdrawal withdrawal = findOrThrow(no);
+		if (!"PROCESSING".equals(withdrawal.getStatus())) {
+			throw new IllegalStateException("Only a withdrawal that is being processed can be marked failed.");
+		}
+		String trimmedReason = reason == null ? "" : reason.trim();
+		if (trimmedReason.isBlank()) {
+			throw new IllegalArgumentException("Enter a reason for the failure.");
+		}
+		if (trimmedReason.length() > 200) {
+			throw new IllegalArgumentException("The reason must be 200 characters or fewer.");
+		}
+		Long customerUserId = customerUserId(withdrawal);
+		walletService.credit(customerUserId, withdrawal.getAmount(), "WITHDRAWAL", no);
+		LocalDateTime processedAt = LocalDateTime.now();
+		withdrawal.setStatus("FAILED");
+		withdrawal.setFailureReason(trimmedReason);
+		withdrawal.setProcessedBy(officerId);
+		withdrawal.setProcessedAt(processedAt);
+		String money = Money.format(withdrawal.getAmount());
+		auditService.log(officerId, "WITHDRAWAL_FAILED", "WITHDRAWAL", no,
+				money + " returned to wallet. Reason: " + trimmedReason);
+		notificationService.notify(customerUserId, "WITHDRAWAL", "Withdrawal failed",
+				money + " was returned to your wallet. Reason: " + trimmedReason, "/withdrawals/" + no);
+		return withdrawal;
+	}
+
+	private Withdrawal findOrThrow(String no) {
+		return findByNo(no).orElseThrow(() -> new IllegalArgumentException("Withdrawal not found."));
+	}
+
+	private Long customerUserId(Withdrawal withdrawal) {
+		return walletService.findWalletById(withdrawal.getWalletId())
+				.map(Wallet::getUserId)
+				.orElseThrow(() -> new IllegalArgumentException("Withdrawal not found."));
 	}
 
 	private Withdrawal copy(Withdrawal w) {
