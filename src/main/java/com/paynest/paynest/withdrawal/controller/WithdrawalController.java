@@ -2,7 +2,10 @@ package com.paynest.paynest.withdrawal.controller;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 import jakarta.servlet.http.HttpSession;
@@ -45,6 +48,28 @@ public class WithdrawalController {
 		this.walletService = walletService;
 		this.bankAccountService = bankAccountService;
 		this.withdrawalService = withdrawalService;
+	}
+
+	@GetMapping
+	public String history(@SessionAttribute(CurrentUser.SESSION_KEY) CurrentUser me,
+			@RequestParam(value = "status", defaultValue = "") String status,
+			@RequestParam(value = "q", defaultValue = "") String query, Model model) {
+		String selectedStatus = status.toUpperCase(Locale.ROOT);
+		if (!List.of("PENDING", "PROCESSING", "COMPLETED", "FAILED").contains(selectedStatus)) {
+			selectedStatus = "";
+		}
+		List<Withdrawal> allWithdrawals = withdrawalService.findByUser(me.getId(), "", "");
+		List<Withdrawal> withdrawals = withdrawalService.findByUser(me.getId(), selectedStatus, query);
+		Map<Long, BankAccount> accountsById = new HashMap<>();
+		for (BankAccount account : bankAccountService.findByUser(me.getId())) {
+			accountsById.put(account.getId(), account);
+		}
+		model.addAttribute("withdrawals", withdrawals);
+		model.addAttribute("hasWithdrawals", !allWithdrawals.isEmpty());
+		model.addAttribute("accountsById", accountsById);
+		model.addAttribute("selectedStatus", selectedStatus);
+		model.addAttribute("query", query);
+		return "withdrawal/history";
 	}
 
 	@GetMapping("/new")

@@ -101,4 +101,41 @@ class WithdrawalServiceImplTest {
 		assertEquals(false, entry.getDetails().contains("1122334455678"));
 		assertEquals(before + 1, notificationService.countUnread(DemoData.AMINAH_ID));
 	}
+
+	@Test
+	void historyListsNewestFirst() {
+		List<Withdrawal> history = withdrawalService.findByUser(DemoData.AMINAH_ID, "", "");
+		assertEquals("PN-WD-000041", history.get(0).getWithdrawalNo());
+		assertEquals("PN-WD-000040", history.get(1).getWithdrawalNo());
+	}
+
+	@Test
+	void newRequestAppearsFirstInHistory() {
+		withdrawalService.request(DemoData.AMINAH_ID, 1L, Money.of("10.00"));
+		List<Withdrawal> history = withdrawalService.findByUser(DemoData.AMINAH_ID, "", "");
+		assertEquals(3, history.size());
+		assertEquals("PN-WD-000042", history.get(0).getWithdrawalNo());
+	}
+
+	@Test
+	void historyShowsOnlyOwnWithdrawals() {
+		assertEquals(List.of(), withdrawalService.findByUser(DemoData.DANIEL_ID, "", ""));
+	}
+
+	@Test
+	void historyFiltersByStatus() {
+		List<Withdrawal> failed = withdrawalService.findByUser(DemoData.AMINAH_ID, "FAILED", "");
+		assertEquals(1, failed.size());
+		assertEquals("PN-WD-000041", failed.get(0).getWithdrawalNo());
+		assertEquals(2, withdrawalService.findByUser(DemoData.AMINAH_ID, "", "").size());
+	}
+
+	@Test
+	void historySearchMatchesReferenceIgnoringCase() {
+		assertEquals("PN-WD-000040",
+				withdrawalService.findByUser(DemoData.AMINAH_ID, "", "000040").get(0).getWithdrawalNo());
+		assertEquals("PN-WD-000041",
+				withdrawalService.findByUser(DemoData.AMINAH_ID, "", "pn-wd-000041").get(0).getWithdrawalNo());
+		assertEquals(List.of(), withdrawalService.findByUser(DemoData.AMINAH_ID, "", "zzz"));
+	}
 }
