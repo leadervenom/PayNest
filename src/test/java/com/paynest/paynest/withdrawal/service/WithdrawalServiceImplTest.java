@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -14,6 +15,7 @@ import com.paynest.paynest.common.util.Money;
 import com.paynest.paynest.compliance.model.AuditEntry;
 import com.paynest.paynest.compliance.service.AuditServiceImpl;
 import com.paynest.paynest.notification.service.NotificationServiceImpl;
+import com.paynest.paynest.notification.model.Notification;
 import com.paynest.paynest.wallet.service.WalletServiceImpl;
 import com.paynest.paynest.withdrawal.model.BankAccount;
 import com.paynest.paynest.withdrawal.model.BankAccountForm;
@@ -33,7 +35,7 @@ class WithdrawalServiceImplTest {
 		auditService = new AuditServiceImpl();
 		notificationService = new NotificationServiceImpl();
 		withdrawalService = new WithdrawalServiceImpl(walletService, bankAccountService, auditService,
-				notificationService);
+				notificationService, new MockPaymentGateway());
 	}
 
 	@Test
@@ -137,5 +139,73 @@ class WithdrawalServiceImplTest {
 		assertEquals("PN-WD-000041",
 				withdrawalService.findByUser(DemoData.AMINAH_ID, "", "pn-wd-000041").get(0).getWithdrawalNo());
 		assertEquals(List.of(), withdrawalService.findByUser(DemoData.AMINAH_ID, "", "zzz"));
+	}
+
+	@Test
+	void startProcessingMovesPendingToProcessing() {
+		Withdrawal requested = withdrawalService.request(DemoData.AMINAH_ID, 1L, Money.of("10.00"));
+		Withdrawal processing = withdrawalService.startProcessing(DemoData.FARID_ID, requested.getWithdrawalNo());
+		assertEquals("PROCESSING", processing.getStatus());
+		assertEquals("WITHDRAWAL_PROCESSING", auditService.findAll().stream()
+				.filter(entry -> requested.getWithdrawalNo().equals(entry.getEntityId()))
+				.findFirst().orElseThrow().getAction());
+	}
+
+	@Test
+	void completeSetsGatewayReferenceAndKeepsBalance() {
+		Withdrawal requested = withdrawalService.request(DemoData.AMINAH_ID, 1L, Money.of("10.00"));
+		withdrawalService.startProcessing(DemoData.FARID_ID, requested.getWithdrawalNo());
+		Withdrawal completed = withdrawalService.complete(DemoData.FARID_ID, requested.getWithdrawalNo());
+		assertEquals("COMPLETED", completed.getStatus());
+		assertEquals("GW-MBB-000042", completed.getGatewayRef());
+		assertEquals(0, walletService.getBalance(DemoData.AMINAH_ID).compareTo(new BigDecimal("1240.00")));
+	}
+
+	@Test
+	void failReturnsMoneyToWallet() {
+		Withdrawal requested = withdrawalService.request(DemoData.AMINAH_ID, 1L, Money.of("10.00"));
+		withdrawalService.startProcessing(DemoData.FARID_ID, requested.getWithdrawalNo());
+		Withdrawal failed = withdrawalService.fail(DemoData.FARID_ID, requested.getWithdrawalNo(), "Bank rejected transfer");
+		assertEquals("FAILED", failed.getStatus());
+		assertEquals("Bank rejected transfer", failed.getFailureReason());
+		assertEquals(0, walletService.getBalance(DemoData.AMINAH_ID).compareTo(new BigDecimal("1250.00")));
+		Notification newest = notificationService.findForUser(DemoData.AMINAH_ID).get(0);
+		assertEquals("/withdrawals/PN-WD-000042", newest.getLinkUrl());
+	}
+
+	@Test
+	void failNeedsReasonAndChangesNothing() {
+		Withdrawal requested = withdrawalService.request(DemoData.AMINAH_ID, 1L, Money.of("10.00"));
+		withdrawalService.startProcessing(DemoData.FARID_ID, requested.getWithdrawalNo());
+		assertThrows(IllegalArgumentException.class,
+				() -> withdrawalService.fail(DemoData.FARID_ID, requested.getWithdrawalNo(), "   "));
+		assertEquals("PROCESSING", requested.getStatus());
+		assertEquals(0, walletService.getBalance(DemoData.AMINAH_ID).compareTo(new BigDecimal("1240.00")));
+	}
+
+	@Test
+	void cannotCompleteAPendingWithdrawal() {
+		Withdrawal requested = withdrawalService.request(DemoData.AMINAH_ID, 1L, Money.of("10.00"));
+		assertThrows(IllegalStateException.class,
+				() -> withdrawalService.complete(DemoData.FARID_ID, requested.getWithdrawalNo()));
+	}
+
+	@Test
+	void cannotFailTwice() {
+		Withdrawal requested = withdrawalService.request(DemoData.AMINAH_ID, 1L, Money.of("10.00"));
+		withdrawalService.startProcessing(DemoData.FARID_ID, requested.getWithdrawalNo());
+		withdrawalService.fail(DemoData.FARID_ID, requested.getWithdrawalNo(), "Bank rejected transfer");
+		assertEquals(0, walletService.getBalance(DemoData.AMINAH_ID).compareTo(new BigDecimal("1250.00")));
+		assertThrows(IllegalStateException.class,
+				() -> withdrawalService.fail(DemoData.FARID_ID, requested.getWithdrawalNo(), "Repeated failure"));
+		assertEquals(0, walletService.getBalance(DemoData.AMINAH_ID).compareTo(new BigDecimal("1250.00")));
+	}
+
+	@Test
+	void officerListsPendingAndFailed() {
+		assertEquals(List.of(), withdrawalService.findOpen());
+		assertEquals("PN-WD-000041", withdrawalService.findFailed().get(0).getWithdrawalNo());
+		withdrawalService.request(DemoData.AMINAH_ID, 1L, Money.of("10.00"));
+		assertEquals(1, withdrawalService.findOpen().size());
 	}
 }
